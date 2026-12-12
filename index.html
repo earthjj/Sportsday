@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f6f3ea">
+<title>우리반 폰 운동회</title>
+<style>
+:root{--bg:#f6f3ea;--ink:#1f2937;--mut:#6b7280;--card:#fff;--line:#e5e0d3;--accent:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font:inherit;border:0;border-radius:12px;padding:.7em 1.1em;font-weight:700;cursor:pointer;background:#1f2937;color:#fff;touch-action:manipulation}
+button.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;padding:.7em .9em;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+h1,h2,h3{letter-spacing:-.02em}
+
+/* ---------- 지도 ---------- */
+.map{position:relative;width:100%;aspect-ratio:5/3;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,#9fd88a 0,#86c873 60%,#74b862 100%);border:3px solid #5d9e4c}
+.map-deco{position:absolute;inset:0;pointer-events:none}
+.track{position:absolute;left:18%;top:20%;width:64%;height:60%;border-radius:999px;border:14px solid #e9a36f;opacity:.75}
+.tree{position:absolute;font-size:clamp(18px,3.2vw,42px);transform:translate(-50%,-50%)}
+.flagline{position:absolute;left:0;right:0;top:0;height:10%;background:repeating-linear-gradient(90deg,#ef4444 0 4%,#3b82f6 4% 8%,#22c55e 8% 12%,#eab308 12% 16%);
+  clip-path:polygon(0 0,100% 0,100% 30%,0 30%);opacity:.9}
+.avatar{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:left .22s linear,top .22s linear;z-index:2}
+.avatar.me{transition:none;z-index:3}
+.avatar .face{font-size:clamp(20px,3.4vw,40px);line-height:1;background:#fff;border:3px solid;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center}
+.avatar.me .face{box-shadow:0 0 0 4px #fff,0 0 0 7px #111}
+.avatar .nm{margin-top:2px;font-size:clamp(9px,1.2vw,14px);color:#fff;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.avatar .bubble{position:absolute;bottom:100%;margin-bottom:4px;background:#fff;color:#111;font-size:clamp(10px,1.3vw,15px);padding:4px 8px;border-radius:10px;
+  white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:.2s;box-shadow:0 2px 6px #0003}
+.avatar .bubble.show{opacity:1;transform:none}
+.cl{padding:2px 0;font-size:14px;word-break:break-all}
+
+/* ---------- 학생 화면 ---------- */
+.phone{max-width:520px;margin:0 auto;min-height:100%;padding:12px;display:flex;flex-direction:column;gap:10px}
+.join h1{font-size:28px;text-align:center;margin:18px 0 4px}
+.join p.sub{text-align:center;color:var(--mut);margin-bottom:10px}
+.lbl{font-size:13px;color:var(--mut);margin:10px 0 6px;font-weight:700}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.avgrid button{background:#fff;border:2px solid var(--line);font-size:26px;padding:6px 0;color:inherit}
+.avgrid button.on{border-color:#111;background:#fffbe6}
+.teamrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.teamrow button{color:#fff;opacity:.55}
+.teamrow button.on{opacity:1;box-shadow:0 0 0 3px #111}
+.bigbtn{width:100%;font-size:20px;padding:16px;margin-top:14px;background:var(--accent)}
+.topbar{display:flex;align-items:center;gap:8px;font-weight:700}
+.topbar .pill{padding:4px 10px;border-radius:99px;color:#fff;font-size:14px}
+.topbar .sp{flex:1}
+.joy{position:relative;width:132px;height:132px;border-radius:50%;background:#fff;border:2px solid var(--line);touch-action:none;flex:none}
+.joy .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#1f2937}
+.lobbyctl{display:flex;gap:12px;align-items:stretch}
+.chatbox{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.chatlog{flex:1;min-height:80px;max-height:132px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.chatin{display:flex;gap:6px}.chatin button{padding:.6em .8em;white-space:nowrap;flex:none}
+.notice{background:#fff7d6;border:1px solid #f3d36b;border-radius:12px;padding:10px;font-size:14px}
+
+.game{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-radius:20px;padding:18px;min-height:70vh;user-select:none;-webkit-user-select:none}
+.game h2{font-size:26px}
+.game .huge{font-size:84px;font-weight:900;line-height:1}
+.game .how{color:#374151;font-size:16px;max-width:22em}
+.game .sub{font-size:18px;font-weight:700}
+.bar{width:100%;height:22px;background:#0001;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .2s}
+.tapzone{width:100%;padding:18px;border-radius:16px;border:2px dashed #0003;font-weight:700;color:#374151}
+.flash{animation:fl .25s}
+@keyframes fl{0%{transform:scale(1.15)}100%{transform:none}}
+.ropesvg{width:100%;max-width:360px}
+
+/* ---------- 선생님 화면 ---------- */
+.host{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;height:100vh}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.stage .head{display:flex;align-items:center;gap:12px}
+.stage .head h1{font-size:28px}
+.stage .head .sp{flex:1}
+.stagebody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
+.side{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}
+.qrwrap{display:flex;gap:12px;align-items:center}
+.qrwrap svg{width:130px;height:130px;flex:none}
+.code{font-size:40px;font-weight:900;letter-spacing:.08em}
+.url{font-size:12px;color:var(--mut);word-break:break-all}
+.teams{display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;font-weight:700}
+.trow .sp{flex:1}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.games button{background:#fff;color:var(--ink);border:2px solid var(--line);padding:12px 6px;font-size:15px}
+.games button .ic{font-size:26px;display:block}
+.plist{display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
+.plist span{background:#f1efe8;border-radius:8px;padding:2px 6px;display:inline-flex;gap:4px;align-items:center}
+.plist span b{cursor:pointer;color:#9ca3af;font-weight:400}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row button{padding:.5em .8em;font-size:14px}
+.seg button{background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:.45em .8em}
+.seg button.on{background:#1f2937;color:#fff}
+.bigqr{position:fixed;inset:0;background:#fffe;display:grid;place-items:center;z-index:50;cursor:pointer;text-align:center}
+.bigqr svg{width:min(70vh,70vw);height:min(70vh,70vw)}
+.bigqr .code{font-size:72px}
+
+.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
+.overlay .cd{font-size:220px;font-weight:900;color:#111;text-shadow:0 6px 0 #fff}
+.gtitle{display:flex;align-items:baseline;gap:14px}
+.gtitle .timer{font-size:44px;font-weight:900;margin-left:auto;font-variant-numeric:tabular-nums}
+.lanes{display:flex;flex-direction:column;gap:14px}
+.lane{position:relative;height:84px;border-radius:14px;background:repeating-linear-gradient(90deg,#e9a36f 0 60px,#e39a63 60px 120px);border:3px solid #c77d48}
+.lane .finish{position:absolute;right:46px;top:0;bottom:0;width:14px;background:repeating-linear-gradient(0deg,#111 0 10px,#fff 10px 20px)}
+.lane .runner{position:absolute;top:50%;transform:translate(-50%,-50%) scaleX(-1);font-size:58px;transition:left .25s linear}
+.lane .lbl2{position:absolute;left:10px;top:6px;color:#fff;font-weight:900;padding:2px 10px;border-radius:8px}
+.lane .val{position:absolute;right:68px;top:6px;font-weight:900;font-size:20px}
+.meters{display:flex;gap:24px;justify-content:center;align-items:flex-end;height:56vh}
+.meter{width:120px;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.meter .tube{flex:1;width:100%;background:#0000000d;border-radius:18px;position:relative;overflow:hidden;border:3px solid #0001}
+.meter .fill{position:absolute;left:0;right:0;bottom:0;transition:height .12s linear}
+.meter .avg{font-size:28px;font-weight:900}
+.ropes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ropecard{border-radius:18px;padding:12px;text-align:center;border:3px solid}
+.ropecard>b{display:block}
+.ropecard .cnt{font-size:64px;font-weight:900;line-height:1}
+.ropecard .st{font-weight:700;height:1.4em}
+.lightbig{height:26vh;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;transition:background .15s}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.hbar{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.hbar .bar{height:36px}
+.result{display:flex;flex-direction:column;gap:12px;align-items:center}
+.result h2{font-size:40px}
+.podium{display:flex;flex-direction:column;gap:10px;width:min(720px,100%)}
+.pod{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;color:#fff;font-size:26px;font-weight:900}
+.pod .sp{flex:1}
+.totals .trow{font-size:15px}
+.chatside .chatlog{max-height:200px}
+
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+  <!-- 입장 -->
+  <div id="vCode" class="join hide">
+    <h1>🏅 폰 운동회</h1>
+    <p class="sub">선생님 화면의 입장 코드 4자리를 입력하세요</p>
+    <input id="codeIn" inputmode="numeric" maxlength="4" placeholder="예: 1234" style="font-size:28px;text-align:center">
+    <button class="bigbtn" id="codeGo">다음</button>
+  </div>
+
+  <div id="vJoin" class="join hide">
+    <h1>🏅 폰 운동회</h1>
+    <p class="sub">방 <b id="jCode"></b></p>
+    <div class="lbl">이름</div>
+    <input id="nameIn" maxlength="8" placeholder="이름 (8자까지)">
+    <div class="lbl">캐릭터</div>
+    <div class="avgrid" id="avGrid"></div>
+    <div class="lbl">팀</div>
+    <div class="teamrow" id="teamPick"></div>
+    <button class="bigbtn" id="joinBtn">입장하기</button>
+    <p class="sub" style="font-size:13px;margin-top:10px">입장하면 '동작 센서'와 '마이크' 허용을 물어봐요. 둘 다 <b>허용</b>을 눌러 주세요.</p>
+  </div>
+
+  <!-- 대기실 -->
+  <div id="vLobby" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <div class="topbar">
+      <span id="meAv" style="font-size:26px"></span><span id="meName"></span>
+      <span class="pill" id="mePill"></span>
+      <span class="sp"></span><span class="url" id="lCode"></span>
+    </div>
+    <div id="mapEl"></div>
+    <div id="sensorWarn" class="notice hide"></div>
+    <div class="lobbyctl">
+      <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+      <div class="chatbox">
+        <div class="chatlog" id="chatlog"></div>
+        <div class="chatin"><input id="chatIn" maxlength="40" placeholder="채팅 (40자)" enterkeyhint="send"><button id="chatSend">전송</button></div>
+      </div>
+    </div>
+    <p class="url" style="text-align:center">조이스틱으로 움직이고, 팀 이름을 누르면 팀을 바꿀 수 있어요. 선생님이 게임을 시작하면 바로 바뀌어요.</p>
+  </div>
+
+  <!-- 게임 / 결과 -->
+  <div id="vGame" class="game hide"></div>
+  <div id="vMsg" class="join hide"></div>
+</div>
+<script type="module">
+const firebaseConfig = { databaseURL: "https://abcdef-d749c-default-rtdb.asia-southeast1.firebasedatabase.app" };
+// 네트워크 계층: Firebase Realtime Database 또는 체험 모드(같은 브라우저 탭끼리)
+
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+async function connect() {
+  if (firebaseConfig && firebaseConfig.databaseURL) return firebaseNet();
+  return localNet();
+}
+
+async function firebaseNet() {
+  const appMod = await import(FB + "firebase-app.js");
+  const d = await import(FB + "firebase-database.js");
+  const app = appMod.initializeApp(firebaseConfig);
+  const db = d.getDatabase(app);
+  let offset = 0;
+  d.onValue(d.ref(db, ".info/serverTimeOffset"), (s) => { offset = s.val() || 0; });
+  const r = (p) => d.ref(db, p);
+  return {
+    mode: "firebase",
+    now: () => Date.now() + offset,
+    get: async (p) => (await d.get(r(p))).val(),
+    set: (p, v) => d.set(r(p), v),
+    update: (p, v) => d.update(r(p), v),
+    remove: (p) => d.remove(r(p)),
+    push: (p, v) => d.push(r(p), v),
+    on: (p, cb) => d.onValue(r(p), (s) => cb(s.val())),
+    onLast: (p, n, cb) => d.onValue(d.query(r(p), d.limitToLast(n)), (s) => cb(s.val())),
+    // 연결될 때마다 fn 실행 + 끊기면 path 삭제 예약
+    onConnected: (path, fn) => d.onValue(r(".info/connected"), (s) => {
+      if (s.val() === true) { d.onDisconnect(r(path)).remove(); fn(); }
+    }),
+  };
+}
+
+// ---------- 체험 모드: 같은 브라우저의 탭끼리 BroadcastChannel로 연결 ----------
+function localNet() {
+  const KEY = "sportsday-demo";
+  const ch = new BroadcastChannel(KEY);
+  const listeners = new Set();
+  let tree = {}, inited = false;
+  const parts = (p) => p.split("/").filter(Boolean);
+  const getAt = (t, p) => parts(p).reduce((o, k) => (o == null ? undefined : o[k]), t);
+  function setAt(t, p, v) {
+    const ks = parts(p); let o = t;
+    for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== "object" || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+    if (v === null || v === undefined) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+  }
+  function fire() {
+    for (const l of listeners) {
+      let v = getAt(tree, l.p);
+      if (v !== undefined && l.n && typeof v === "object") {
+        const ks = Object.keys(v).sort().slice(-l.n); const o = {}; ks.forEach((k) => (o[k] = v[k])); v = o;
+      }
+      const j = JSON.stringify(v ?? null);
+      if (j !== l.last) { l.last = j; l.cb(v ?? null); }
+    }
+  }
+  let saveT = 0, fireQ = false;
+  function changed() {
+    if (!fireQ) { fireQ = true; queueMicrotask(() => { fireQ = false; fire(); }); }
+    clearTimeout(saveT); saveT = setTimeout(() => localStorage.setItem(KEY, JSON.stringify(tree)), 400);
+  }
+  const apply = (ops) => ops.forEach(([p, v]) => setAt(tree, p, v));
+  function op(ops) { apply(ops); ch.postMessage({ t: "op", ops }); changed(); }
+  const ready = new Promise((res) => {
+    ch.onmessage = (e) => {
+      const m = e.data;
+      if (m.t === "hello" && inited) ch.postMessage({ t: "snap", tree });
+      else if (m.t === "snap" && !inited) { tree = m.tree; inited = true; changed(); res(); }
+      else if (m.t === "op" && inited) { apply(m.ops); changed(); }
+    };
+    ch.postMessage({ t: "hello" });
+    setTimeout(() => { if (!inited) { try { tree = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { tree = {}; } inited = true; changed(); res(); } }, 350);
+  });
+  const sub = (p, n, cb) => { const l = { p, n, cb, last: undefined }; listeners.add(l); ready.then(() => setTimeout(fire, 0)); return () => listeners.delete(l); };
+  let seq = 0;
+  const myKeys = [];
+  addEventListener("pagehide", () => { if (myKeys.length) op(myKeys.map((p) => [p, null])); });
+  return {
+    mode: "local",
+    now: () => Date.now(),
+    get: async (p) => { await ready; return getAt(tree, p) ?? null; },
+    set: async (p, v) => { await ready; op([[p, v]]); },
+    update: async (p, obj) => { await ready; op(Object.keys(obj).map((k) => [p + "/" + k, obj[k]])); },
+    remove: async (p) => { await ready; op([[p, null]]); },
+    push: async (p, v) => { await ready; const k = Date.now().toString(36).padStart(9, "0") + (seq++).toString(36).padStart(3, "0") + Math.random().toString(36).slice(2, 5); op([[p + "/" + k, v]]); },
+    on: (p, cb) => sub(p, 0, cb),
+    onLast: (p, n, cb) => sub(p, n, cb),
+    onConnected: (path, fn) => { myKeys.push(path); ready.then(fn); },
+  };
+}
+// 공통: 팀, 캐릭터, 게임 규칙, 센서
+const TEAMS = [
+  { name: "빨강팀", color: "#ef4444", soft: "#fee2e2" },
+  { name: "파랑팀", color: "#3b82f6", soft: "#dbeafe" },
+  { name: "초록팀", color: "#22c55e", soft: "#dcfce7" },
+  { name: "노랑팀", color: "#eab308", soft: "#fef9c3" },
+];
+const AVATARS = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐯", "🐸", "🐧", "🐥", "🐨", "🐹"];
+const MAP_W = 1000, MAP_H = 600;
+
+const GAMES = {
+  race:  { name: "흔들어 달리기", icon: "🏃", dur: 40000, goal: 70,
+           how: "핸드폰을 힘껏 흔들면 팀 주자가 달려요. 팀 평균이 먼저 결승선에 닿는 팀이 이겨요!" },
+  rope:  { name: "단체 줄넘기", icon: "🪢", dur: 45000, need: 0.7,
+           how: "줄이 바닥에 닿을 때 한 번 '툭' 흔들어 점프! 팀원 70% 이상이 같이 넘어야 성공. 미리 흔들면 걸려요." },
+  shout: { name: "함성 대결", icon: "📣", dur: 10000,
+           how: "10초 동안 핸드폰에 대고 크게 함성! 팀 평균 함성 크기로 겨뤄요." },
+  light: { name: "무궁화꽃 흔들기", icon: "🌸", dur: 40000,
+           how: "초록불일 때 흔들면 +1, 빨간불일 때 흔들면 -3! 빨간불엔 핸드폰을 꼭 멈춰요." },
+};
+const RANK_POINTS = [10, 6, 3, 1];
+const COUNTDOWN = 4000;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function mulberry32(a) {
+  return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// ---- 단체 줄넘기: 박자 시각(게임 시작 기준 ms) ----
+const ROPE_EARLY = 380, ROPE_LATE = 260;
+function ropeBeats(dur) {
+  const out = []; let t = 1600, k = 0;
+  while (t < dur - 300) { out.push(t); t += Math.max(950, 1600 - k * 22); k++; }
+  return out;
+}
+
+// ---- 무궁화꽃: 신호 구간 [{s,e,green}] ----
+const RED_GRACE = 450;
+function lightSchedule(seed, dur) {
+  const rnd = mulberry32(seed); const out = []; let t = 0, g = true;
+  while (t < dur) { const len = g ? 2200 + rnd() * 3300 : 1600 + rnd() * 1600; out.push({ s: t, e: Math.min(dur, t + len), green: g }); t += len; g = !g; }
+  return out;
+}
+const lightAt = (sch, t) => sch.find((x) => t >= x.s && t < x.e) || sch[sch.length - 1];
+
+// ---- 순위 매기기 (동점 공동순위) ----
+function rankTeams(scores) { // scores: [{team, score, n}]
+  const s = scores.filter((x) => x.n > 0).sort((a, b) => b.score - a.score);
+  let rank = 0, prev = null;
+  s.forEach((x, i) => { if (prev === null || x.score !== prev) rank = i; prev = x.score; x.rank = rank; x.pts = RANK_POINTS[rank] ?? 0; });
+  return s;
+}
+
+// ---- 흔들기 감지 ----
+// onShake(strength) 호출. 센서가 없으면 화면 탭으로 대신함(fallback).
+class ShakeDetector {
+  constructor(onShake) {
+    this.onShake = onShake; this.g = null; this.armed = true; this.lastT = 0; this.ok = false; this.mag = 0;
+    this.handler = (e) => this.motion(e);
+  }
+  async requestPermission() {
+    let granted = true;
+    try {
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+        granted = (await DeviceMotionEvent.requestPermission()) === "granted";
+      }
+    } catch { granted = false; }
+    // 허용 여부와 상관없이 듣기: 실제로 값이 들어오는지(this.ok)로 판단
+    removeEventListener("devicemotion", this.handler);
+    addEventListener("devicemotion", this.handler);
+    return granted;
+  }
+  motion(e) {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    this.ok = true;
+    const v = [a.x, a.y, a.z];
+    if (!this.g) this.g = v.slice();
+    for (let i = 0; i < 3; i++) this.g[i] = this.g[i] * 0.9 + v[i] * 0.1; // 중력 추정
+    const lin = Math.hypot(v[0] - this.g[0], v[1] - this.g[1], v[2] - this.g[2]);
+    this.mag = lin;
+    const now = performance.now();
+    if (this.armed) {
+      if (lin > 11 && now - this.lastT > 170) { this.armed = false; this.peak = lin; this.lastT = now; this.onShake(lin); }
+    } else {
+      this.peak = Math.max(this.peak, lin);
+      if (lin < Math.max(5, this.peak * 0.4) || now - this.lastT > 600) this.armed = true; // 세기가 충분히 줄면 다음 흔들기 준비
+    }
+  }
+  tap() { const now = performance.now(); if (now - this.lastT > 170) { this.lastT = now; this.onShake(12); } }
+}
+
+// ---- 마이크 음량 ----
+class MicMeter {
+  constructor() { this.ctx = null; this.an = null; this.stream = null; this.buf = null; }
+  ensureCtx() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.ctx = new C(); } if (this.ctx?.state === "suspended") this.ctx.resume(); return this.ctx; }
+  async start() {
+    this.ensureCtx(); if (!this.ctx) return false;
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch { return false; }
+    const src = this.ctx.createMediaStreamSource(this.stream);
+    this.an = this.ctx.createAnalyser(); this.an.fftSize = 1024; src.connect(this.an);
+    this.buf = new Float32Array(this.an.fftSize);
+    return true;
+  }
+  level() { // 0~100
+    if (!this.an) return 0;
+    this.an.getFloatTimeDomainData(this.buf);
+    let s = 0; for (const x of this.buf) s += x * x;
+    const db = 20 * Math.log10(Math.sqrt(s / this.buf.length) + 1e-8);
+    return clamp(((db + 55) / 47) * 100, 0, 100);
+  }
+  stop() { this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null; this.an = null; }
+}
+
+// ---- 효과음 (선생님 화면) ----
+let actx = null;
+function beep(freq = 880, ms = 120, vol = 0.25, type = "sine") {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000);
+    o.start(t); o.stop(t + ms / 1000 + 0.02);
+  } catch {}
+}
+
+// 줄 그리기용: 직전/다음 박자 사이 위상(0=바닥)
+function ropePhase(beats, t) {
+  let i = beats.findIndex((b) => b > t);
+  if (i === -1) return 0;
+  const prev = i === 0 ? beats[0] - (beats[1] - beats[0]) : beats[i - 1];
+  return (t - prev) / (beats[i] - prev);
+}
+// 대기실 지도: 캐릭터와 말풍선
+
+class LobbyMap {
+  constructor(el, myId = null) {
+    this.el = el; this.myId = myId; this.nodes = new Map();
+    el.classList.add("map");
+    el.innerHTML = `<div class="map-deco">
+      <div class="track"></div><div class="tree" style="left:6%;top:10%">🌳</div><div class="tree" style="left:90%;top:14%">🌳</div>
+      <div class="tree" style="left:4%;top:78%">🌲</div><div class="tree" style="left:92%;top:80%">🌲</div>
+      <div class="flagline"></div></div>`;
+  }
+  pos(x, y) { return `left:${(x / MAP_W) * 100}%;top:${(y / MAP_H) * 100}%`; }
+  update(players) {
+    const seen = new Set();
+    for (const [id, p] of Object.entries(players || {})) {
+      if (!p || p.x == null) continue;
+      seen.add(id);
+      let n = this.nodes.get(id);
+      if (!n) {
+        n = document.createElement("div"); n.className = "avatar" + (id === this.myId ? " me" : "");
+        n.innerHTML = `<div class="bubble"></div><div class="face"></div><div class="nm"></div>`;
+        this.el.appendChild(n); this.nodes.set(id, n);
+      }
+      const t = TEAMS[p.team] || TEAMS[0];
+      n.querySelector(".face").textContent = p.av || "🙂";
+      n.querySelector(".face").style.borderColor = t.color;
+      n.querySelector(".nm").textContent = p.name || "";
+      n.querySelector(".nm").style.background = t.color;
+      if (id !== this.myId) n.style.cssText = this.pos(p.x, p.y);
+    }
+    for (const [id, n] of this.nodes) if (!seen.has(id)) { n.remove(); this.nodes.delete(id); }
+  }
+  moveMe(x, y) { const n = this.nodes.get(this.myId); if (n) n.style.cssText = this.pos(x, y); }
+  say(id, text) {
+    const n = this.nodes.get(id); if (!n) return;
+    const b = n.querySelector(".bubble"); b.textContent = text; b.classList.add("show");
+    clearTimeout(n._bt); n._bt = setTimeout(() => b.classList.remove("show"), 4500);
+  }
+}
+
+function chatLine(m) {
+  const t = TEAMS[m.tm] || TEAMS[0];
+  return `<div class="cl"><b style="color:${t.color}">${esc(m.n)}</b> ${esc(m.tx)}</div>`;
+}
+
+
+
+const $ = (id) => document.getElementById(id);
+const views = ["vCode", "vJoin", "vLobby", "vGame", "vMsg"];
+const show = (v) => views.forEach((x) => $(x).classList.toggle("hide", x !== v));
+const net = await connect();
+
+let code = new URLSearchParams(location.search).get("room");
+if (!code) {
+  show("vCode");
+  await new Promise((res) => { $("codeGo").onclick = () => { const c = $("codeIn").value.trim(); if (/^\d{4}$/.test(c)) { code = c; history.replaceState(null, "", "?room=" + c); res(); } }; });
+}
+const R = (p) => `rooms/${code}/${p}`;
+// 체험 모드에선 탭마다 다른 학생이 되도록 sessionStorage 사용
+const store = net.mode === "local" ? sessionStorage : localStorage;
+if (!(await net.get(R("state")))) { show("vMsg"); $("vMsg").innerHTML = `<h1>😢</h1><p class="sub">방 ${esc(code)}을(를) 찾을 수 없어요.<br>선생님 화면의 코드를 다시 확인하세요.</p><button class="bigbtn" onclick="location.href='index.html'">다시 입력</button>`; throw 0; }
+
+// ---------- 입장 ----------
+const saved = JSON.parse(store.getItem("sd-me-" + code) || "null");
+const me = saved || { id: "p" + Math.random().toString(36).slice(2, 10), name: "", av: AVATARS[Math.floor(Math.random() * AVATARS.length)], team: 0 };
+me.x = 150 + Math.random() * 700; me.y = 180 + Math.random() * 300;
+let state = (await net.get(R("state"))) || {};
+let players = {}, lobbyMap = null, live = {}, G = null;
+let jx = 0, jy = 0, lastSent = 0, sentX = -1, sentY = -1, lastFrame = performance.now(), stopped = false;
+net.on(R("players"), (v) => { players = v || {}; lobbyMap?.update(players); renderTeamPick(); });
+
+$("jCode").textContent = code;
+$("nameIn").value = me.name;
+function renderAv() { $("avGrid").innerHTML = AVATARS.map((a) => `<button class="${a === me.av ? "on" : ""}">${a}</button>`).join(""); }
+$("avGrid").onclick = (e) => { if (e.target.tagName === "BUTTON") { me.av = e.target.textContent; renderAv(); } };
+function renderTeamPick() {
+  const n = state.teams || 2, c = [0, 0, 0, 0];
+  Object.entries(players).forEach(([id, p]) => id !== me.id && p && c[p.team]++);
+  if (me.team >= n) me.team = 0;
+  $("teamPick").innerHTML = TEAMS.slice(0, n).map((t, i) => `<button data-t="${i}" class="${i === me.team ? "on" : ""}" style="background:${t.color}">${t.name} (${c[i]})</button>`).join("");
+}
+$("teamPick").onclick = (e) => { const t = e.target.dataset.t; if (t != null) { me.team = +t; renderTeamPick(); } };
+renderAv(); renderTeamPick();
+
+const shaker = new ShakeDetector((s) => onShake(s));
+const mic = new MicMeter();
+let sensorAsked = false;
+
+
+async function askSensors() {
+  sensorAsked = true;
+  const okMotion = await shaker.requestPermission();
+  mic.ensureCtx();
+  let okMic = await mic.start(); mic.stop();
+  setTimeout(() => {
+    const w = [];
+    if (!okMotion || !shaker.ok) w.push("동작 센서를 쓸 수 없어서, 흔들기 게임은 <b>화면을 톡톡 눌러서</b> 참여해요.");
+    if (!okMic) w.push("마이크가 허용되지 않아 함성 대결에 참여할 수 없어요. 브라우저 설정에서 마이크를 허용해 주세요.");
+    $("sensorWarn").innerHTML = w.join("<br>"); $("sensorWarn").classList.toggle("hide", !w.length);
+  }, 1500);
+}
+
+async function enter(fresh) {
+  store.setItem("sd-me-" + code, JSON.stringify({ id: me.id, name: me.name, av: me.av, team: me.team }));
+  if (fresh) await askSensors();
+  try { await navigator.wakeLock?.request("screen"); } catch {}
+  net.onConnected(R(`players/${me.id}`), () => net.set(R(`players/${me.id}`), { name: me.name, av: me.av, team: me.team, x: Math.round(me.x), y: Math.round(me.y), t: net.now() }));
+  net.on(R(`players/${me.id}/team`), (t) => { if (t != null && t !== me.team) { me.team = t; saveMe(); renderTop(); } });
+  net.on(R(`kicked/${me.id}`), (k) => { if (k) { store.removeItem("sd-me-" + code); net.remove(R(`kicked/${me.id}`)); show("vMsg"); $("vMsg").innerHTML = `<h1>👋</h1><p class="sub">선생님이 방에서 내보냈어요.</p><button class="bigbtn" onclick="location.reload()">다시 입장</button>`; stopped = true; } });
+  lobbyMap = new LobbyMap($("mapEl"), me.id);
+  lobbyMap.update(players);
+  net.on(R("state"), (v) => { state = v || {}; renderPhase(); });
+  net.on(R("live"), (v) => { live = v || {}; });
+  net.onLast(R("chat"), 30, onChat);
+  renderTop();
+  if (!fresh && !sensorAsked) { // 새로고침해서 다시 들어온 경우: 한 번 눌러서 센서 켜기
+    $("sensorWarn").innerHTML = `<button id="reSensor" style="width:100%">👆 눌러서 센서 켜기</button>`; $("sensorWarn").classList.remove("hide");
+    $("reSensor").onclick = askSensors;
+  }
+}
+const saveMe = () => store.setItem("sd-me-" + code, JSON.stringify({ id: me.id, name: me.name, av: me.av, team: me.team }));
+function renderTop() {
+  const t = TEAMS[me.team];
+  $("meAv").textContent = me.av; $("meName").textContent = me.name; $("lCode").textContent = "방 " + code;
+  $("mePill").textContent = t.name + " ⇄"; $("mePill").style.background = t.color;
+}
+$("mePill").onclick = () => { if (state.phase === "play") return; me.team = (me.team + 1) % (state.teams || 2); saveMe(); renderTop(); net.update(R(`players/${me.id}`), { team: me.team }); };
+
+// ---------- 대기실 이동 ----------
+const keys = {};
+addEventListener("keydown", (e) => { if (e.target.tagName !== "INPUT") keys[e.key] = true; });
+addEventListener("keyup", (e) => { keys[e.key] = false; });
+const joy = $("joy"), knob = $("knob");
+let jp = null;
+function joyMove(e) {
+  const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy), max = r.width / 2 - 20;
+  if (m > max) { dx *= max / m; dy *= max / m; }
+  knob.style.transform = `translate(${dx}px,${dy}px)`; jx = dx / max; jy = dy / max;
+}
+joy.addEventListener("pointerdown", (e) => { jp = e.pointerId; joy.setPointerCapture(jp); joyMove(e); });
+joy.addEventListener("pointermove", (e) => { if (e.pointerId === jp) joyMove(e); });
+const joyEnd = () => { jp = null; jx = jy = 0; knob.style.transform = ""; };
+joy.addEventListener("pointerup", joyEnd); joy.addEventListener("pointercancel", joyEnd);
+
+function moveLoop(now) {
+  requestAnimationFrame(moveLoop);
+  const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+  if (!lobbyMap || stopped || state.phase === "play") return;
+  let vx = jx, vy = jy;
+  if (keys.ArrowLeft) vx = -1; if (keys.ArrowRight) vx = 1; if (keys.ArrowUp) vy = -1; if (keys.ArrowDown) vy = 1;
+  if (vx || vy) { me.x = clamp(me.x + vx * 300 * dt, 30, MAP_W - 30); me.y = clamp(me.y + vy * 300 * dt, 80, MAP_H - 40); }
+  lobbyMap.moveMe(me.x, me.y);
+  const t = performance.now();
+  if (t - lastSent > 200 && (Math.abs(me.x - sentX) > 2 || Math.abs(me.y - sentY) > 2)) {
+    lastSent = t; sentX = me.x; sentY = me.y;
+    net.update(R(`players/${me.id}`), { x: Math.round(me.x), y: Math.round(me.y) });
+  }
+}
+requestAnimationFrame(moveLoop);
+
+// ---------- 채팅 ----------
+const seen = new Set(); let lastChat = 0;
+function onChat(v) {
+  const msgs = v || {};
+  $("chatlog").innerHTML = Object.values(msgs).map(chatLine).join(""); $("chatlog").scrollTop = 1e9;
+  for (const [k, m] of Object.entries(msgs)) { if (seen.has(k)) continue; seen.add(k); if (net.now() - m.t < 6000) lobbyMap?.say(m.id, m.tx); }
+}
+function sendChat() {
+  const tx = $("chatIn").value.trim().slice(0, 40);
+  if (!tx || state.chat === false) return;
+  if (Date.now() - lastChat < 1500) return; lastChat = Date.now();
+  net.push(R("chat"), { id: me.id, n: me.name, tm: me.team, tx, t: net.now() });
+  $("chatIn").value = "";
+}
+$("chatSend").onclick = sendChat;
+$("chatIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+
+// ---------- 단계 전환 ----------
+function renderPhase() {
+  if (stopped) return;
+  renderTeamPick();
+  const chatOff = state.chat === false;
+  $("chatIn").disabled = $("chatSend").disabled = chatOff; $("chatIn").placeholder = chatOff ? "선생님이 채팅을 껐어요" : "채팅 (40자)";
+  if (state.phase === "play") { if (!G || G.roundId !== state.roundId) startGame(); show("vGame"); }
+  else { if (G) endGame(); }
+  if (state.phase === "lobby" || !state.phase) show("vLobby");
+  if (state.phase === "result") showResult();
+}
+
+function startGame() {
+  const g = GAMES[state.game];
+  G = { roundId: state.roundId, game: state.game, startAt: state.startAt, dur: state.dur, team: me.team, v: 0, sent: -1, lastSend: 0, fb: "", fbAt: 0 };
+  if (G.game === "rope") { G.beats = ropeBeats(G.dur); G.early = new Set(); G.jumped = new Set(); }
+  if (G.game === "light") G.sch = lightSchedule(state.seed, G.dur);
+  const t = TEAMS[G.team];
+  const vg = $("vGame"); vg.style.background = t.soft;
+  vg.innerHTML = `<div class="sub" style="color:${t.color}">${t.name} · ${esc(me.name)}</div><h2>${g.icon} ${g.name}</h2><div id="gBody"></div>
+    <div id="tapz" class="tapzone hide">센서가 없어요 · 여기를 톡톡 눌러 흔들기 대신!</div>`;
+  $("tapz").onpointerdown = () => shaker.tap();
+  net.set(R(`scores/${G.roundId}/${me.id}`), { team: G.team, n: me.name, v: 0 });
+  if (G.game === "shout") {
+    mic.start().then((ok) => { G.micOk = ok; if (!ok) net.update(R(`scores/${G.roundId}/${me.id}`), { nomic: true }); });
+  }
+}
+function endGame() { if (G?.game === "shout") mic.stop(); G = null; }
+
+function onShake() {
+  if (!G || state.phase !== "play") return;
+  const t = net.now() - G.startAt; if (t < 0 || t > G.dur) return;
+  navigator.vibrate?.(15);
+  if (G.game === "race") { G.v++; bump(); }
+  else if (G.game === "light") {
+    const L = lightAt(G.sch, t);
+    if (L.green) { G.v++; fb("+1", "#16a34a"); }
+    else if (t - L.s > RED_GRACE) { G.v = Math.max(0, G.v - 3); fb("걸렸다! -3", "#dc2626"); navigator.vibrate?.(200); }
+    bump();
+  } else if (G.game === "rope") {
+    const k = G.beats.findIndex((b) => t < b + ROPE_LATE);
+    if (k === -1 || G.jumped.has(k) || G.early.has(k)) return;
+    if (performance.now() - (G.lastJump || 0) < 380) return; // 점프 직후 반동은 무시
+    if (t < G.beats[k] - ROPE_EARLY) { G.early.add(k); fb("너무 빨라요!", "#dc2626"); }
+    else { G.jumped.add(k); G.lastJump = performance.now(); fb("점프! ✓", "#16a34a"); net.set(R(`scores/${G.roundId}/${me.id}/j/${k}`), true); }
+  }
+}
+function fb(text, color) { G.fb = text; G.fbColor = color; G.fbAt = performance.now(); }
+function bump() { const el = $("gV"); if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
+
+function gameLoop() {
+  requestAnimationFrame(gameLoop);
+  if (!G || state.phase !== "play") return;
+  const now = net.now(), t = now - G.startAt, g = GAMES[G.game], body = $("gBody"); if (!body) return;
+  $("tapz").classList.toggle("hide", shaker.ok || G.game === "shout" || t < 0);
+  if (t < 0) {
+    const n = Math.ceil(-t / 1000);
+    body.innerHTML = `<p class="how">${g.how}</p><div class="huge">${n > 3 ? "준비" : n}</div>`; return;
+  }
+  if (t > G.dur) { body.innerHTML = `<div class="huge">끝!</div><p class="how">결과를 기다리는 중…</p>`; flush(true); return; }
+  const left = Math.ceil((G.dur - t) / 1000), myLive = live[G.team] || {};
+  const fbHtml = performance.now() - G.fbAt < 700 ? `<div class="sub" style="color:${G.fbColor}">${G.fb}</div>` : `<div class="sub">&nbsp;</div>`;
+
+  if (G.game === "race") {
+    const p = myLive.p || 0;
+    setBody(`<div class="sub">${left}초</div><div class="huge" id="gV">${G.v}</div><div class="sub">흔들어!! 📳</div>
+      <div class="bar"><i style="width:${clamp(p / g.goal, 0, 1) * 100}%;background:${TEAMS[G.team].color}"></i></div><div class="how">우리 팀 평균 ${p} / ${g.goal}</div>`);
+  } else if (G.game === "light") {
+    const L = lightAt(G.sch, t);
+    $("vGame").style.background = L.green ? "#bbf7d0" : "#fecaca";
+    setBody(`<div class="sub">${left}초</div><div class="huge">${L.green ? "🟢" : "🔴"}</div><div class="sub">${L.green ? "흔들어!" : "멈춰!!"}</div>
+      <div class="huge" id="gV" style="font-size:64px">${G.v}</div>${fbHtml}<div class="how">우리 팀 평균 ${myLive.v ?? 0}점</div>`);
+  } else if (G.game === "rope") {
+    const ph = ropePhase(G.beats, t), y = 70 + 42 * Math.cos(2 * Math.PI * ph);
+    const k = G.beats.findIndex((b) => t < b + ROPE_LATE), soon = k !== -1 && G.beats[k] - t < ROPE_EARLY;
+    const jumping = G.jumped.has(k) || (k > 0 && G.jumped.has(k - 1) && t - G.beats[k - 1] < 400);
+    setBody(`<div class="sub">${left}초</div>
+      <svg viewBox="0 0 200 120" class="ropesvg"><line x1="15" y1="30" x2="15" y2="112" stroke="#555" stroke-width="4"/><line x1="185" y1="30" x2="185" y2="112" stroke="#555" stroke-width="4"/>
+      <path d="M15 40 Q100 ${y * 2 - 40} 185 40" stroke="${TEAMS[G.team].color}" stroke-width="5" fill="none"/><text x="100" y="${jumping ? 76 : 100}" font-size="34" text-anchor="middle">${esc(me.av)}</text></svg>
+      <div class="sub" style="font-size:28px;color:${soon ? "#dc2626" : "#9ca3af"}">${soon ? "지금 툭!" : "기다려…"}</div>${fbHtml}
+      <div class="huge" style="font-size:56px">${myLive.s ?? 0}</div><div class="how">우리 팀 연속 성공 ${myLive.ok === false ? "· 방금 걸렸어요 ❌" : ""}<br>최고 ${myLive.b ?? 0}회</div>`);
+  } else if (G.game === "shout") {
+    let lv = 0;
+    if (G.micOk) { lv = mic.level(); const dt = Math.min(0.1, (now - (G.lastT || now)) / 1000); G.acc = (G.acc || 0) + lv * dt; G.v = G.acc / (G.dur / 1000) * 1; G.c = Math.round(lv); }
+    G.lastT = now;
+    setBody(G.micOk === false ? `<div class="huge">🎤❌</div><p class="how">마이크가 허용되지 않았어요. 친구들 응원을 해 주세요!</p>`
+      : `<div class="sub">${left}초</div><div class="huge">📣</div><div class="bar" style="height:40px"><i style="width:${lv}%;background:${TEAMS[G.team].color};transition:none"></i></div>
+      <div class="sub">내 함성 ${Math.round(G.v)}점</div><div class="how">우리 팀 평균 ${myLive.v ?? 0}점 · 지금 ${myLive.c ?? 0}</div>`);
+  }
+  flush(false);
+}
+requestAnimationFrame(gameLoop);
+function setBody(h) { const b = $("gBody"); if (b._h !== h) { b._h = h; b.innerHTML = h; } }
+function flush(force) {
+  const t = performance.now();
+  if (!force && t - G.lastSend < 250) return;
+  const key = G.v + ":" + (G.c || 0);
+  if (key === G.sent) return;
+  G.lastSend = t; G.sent = key;
+  const u = { v: Math.round(G.v * 10) / 10 }; if (G.game === "shout") u.c = G.c || 0;
+  net.update(R(`scores/${G.roundId}/${me.id}`), u);
+}
+
+function showResult() {
+  const res = state.result || [], g = GAMES[state.game] || {};
+  const mine = res.find((r) => r.team === me.team);
+  const vg = $("vGame"); vg.style.background = TEAMS[me.team].soft; show("vGame");
+  vg.innerHTML = `<h2>${g.icon || ""} ${g.name || ""} 결과</h2>
+    <div class="huge">${mine ? ["🥇", "🥈", "🥉", "4️⃣"][mine.rank] : "🏁"}</div>
+    <div class="sub">${mine ? `${TEAMS[me.team].name} ${mine.rank + 1}등! (+${mine.pts}점)` : ""}</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:6px">${res.map((r) => `<div class="trow" style="background:${TEAMS[r.team].color};color:#fff"><span>${r.rank + 1}등</span><span>${TEAMS[r.team].name}</span><span class="sp"></span><span>${esc(r.show)}</span></div>`).join("")}</div>
+    <p class="how">선생님이 다음 게임을 시작할 때까지 기다려요</p>`;
+}
+
+// ---------- 시작 ----------
+$("joinBtn").onclick = async () => {
+  const n = $("nameIn").value.trim().slice(0, 8);
+  if (!n) { $("nameIn").focus(); return; }
+  me.name = n;
+  $("joinBtn").disabled = true;
+  await enter(true);
+};
+if (saved && saved.name) { show("vLobby"); await enter(false); } else show("vJoin");
+
+</script>
+</body>
+</html>
