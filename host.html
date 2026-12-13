@@ -3,69 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>우리반 폰 운동회 · 선생님 화면</title>
+<title>백영 모바일 운동회 · 선생님 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f3ea;--ink:#1f2937;--mut:#6b7280;--card:#fff;--line:#e5e0d3;--accent:#16a34a}
+:root{--bg:#bfe6ff;--ink:#3b2a1a;--mut:#7a6a58;--card:#fffdf6;--line:#e9d9b8;--accent:#ff9a1f;--wood:#8a5a2b}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
-button{font:inherit;border:0;border-radius:12px;padding:.7em 1.1em;font-weight:700;cursor:pointer;background:#1f2937;color:#fff;touch-action:manipulation}
-button.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+body{font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(ellipse 18% 7% at 12% 14%,#fff 60%,#fff0 62%),radial-gradient(ellipse 14% 5% at 82% 9%,#fff 60%,#fff0 62%),radial-gradient(ellipse 16% 6% at 66% 88%,#ffffffcc 60%,#fff0 62%),linear-gradient(#7cc8ff,#cdeeff 70%,#e8f7ff);background-attachment:fixed}
+.logo{color:#fff;letter-spacing:.01em;text-shadow:0 3px 0 #6b3d12,3px 0 0 #6b3d12,-3px 0 0 #6b3d12,0 -3px 0 #6b3d12,2px 2px 0 #6b3d12,-2px 2px 0 #6b3d12,2px -2px 0 #6b3d12,-2px -2px 0 #6b3d12,0 6px 0 #0002}
+button{font:inherit;border:0;border-radius:14px;padding:.7em 1.1em;cursor:pointer;color:#fff;touch-action:manipulation;background:linear-gradient(#ffb547,#ff8a12);box-shadow:inset 0 -4px 0 #d9650a,0 2px 0 #6b3d12;text-shadow:0 1px 0 #a24b00}
+button:active,button.on{transform:translateY(2px);box-shadow:inset 0 -2px 0 #d9650a}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 var(--line);text-shadow:none}
 button:disabled{opacity:.4;cursor:default}
 input{font:inherit;padding:.7em .9em;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
 .hide{display:none!important}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-h1,h2,h3{letter-spacing:-.02em}
+.card{background:var(--card);border:3px solid #d9b77e;border-radius:18px;padding:14px;box-shadow:0 4px 0 #b88d4f55}
+h1,h2,h3{letter-spacing:-.01em;font-weight:400}
+b,strong{font-weight:400}
 
-/* ---------- 지도 ---------- */
-.map{position:relative;width:100%;aspect-ratio:5/3;border-radius:18px;overflow:hidden;
-  background:radial-gradient(circle at 50% 50%,#9fd88a 0,#86c873 60%,#74b862 100%);border:3px solid #5d9e4c}
-.map-deco{position:absolute;inset:0;pointer-events:none}
-.track{position:absolute;left:18%;top:20%;width:64%;height:60%;border-radius:999px;border:14px solid #e9a36f;opacity:.75}
-.tree{position:absolute;font-size:clamp(18px,3.2vw,42px);transform:translate(-50%,-50%)}
-.flagline{position:absolute;left:0;right:0;top:0;height:10%;background:repeating-linear-gradient(90deg,#ef4444 0 4%,#3b82f6 4% 8%,#22c55e 8% 12%,#eab308 12% 16%);
-  clip-path:polygon(0 0,100% 0,100% 30%,0 30%);opacity:.9}
-.avatar{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:left .22s linear,top .22s linear;z-index:2}
+/* ---------- 대기실 맵 (옆에서 본 발판) ---------- */
+.map{position:relative;width:100%;aspect-ratio:5/3;border-radius:20px;overflow:hidden;border:4px solid #6b3d12;background:#8fd3ff;box-shadow:0 5px 0 #0002}
+.map.follow{aspect-ratio:4/3.1}
+.world{position:absolute;left:0;top:0;will-change:transform}
+.sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#4fb3ff 0%,#8fd3ff 55%,#d6f1ff 100%)}
+.cloud{position:absolute;width:14%;height:7%;background:#fff;border-radius:99px;box-shadow:2em -1.2em 0 .4em #fff,5em -.4em 0 0 #fff;opacity:.95}
+.cloud.c2{width:10%;transform:scale(.8);opacity:.85}.cloud.c3{width:12%;opacity:.8}
+.hill{position:absolute;bottom:0;height:42%;width:50%;border-radius:50% 50% 0 0;background:#9edc7a;opacity:.8}
+.hill.h2{height:54%;background:#86cf6a;opacity:.7}
+.plat{position:absolute;border-radius:1.4em 1.4em 1em 1em;
+  background:radial-gradient(circle at 30% 40%,#0000 34%,#7a4f22 36% 42%,#0000 44%) 0 0/3.6em 2.6em,
+             radial-gradient(circle at 70% 70%,#0000 30%,#7a4f22 32% 38%,#0000 40%) 1.8em 1.2em/3.6em 2.6em,#b07a3e;
+  box-shadow:inset 0 -.5em 0 #00000026}
+.plat::before{content:"";position:absolute;left:-.3em;right:-.3em;top:-.5em;height:1.5em;border-radius:1em;
+  background:radial-gradient(circle at 50% 100%,#5cbf3a 55%,#0000 57%) 0 100%/1.4em 1em repeat-x,linear-gradient(#8be05a,#5cbf3a);box-shadow:0 .3em 0 #3f9a28}
+.plat.ground{border-radius:0}
+.plat.ground::before{left:0;right:0}
+.rope{position:absolute;width:.5em;margin-left:-.25em;background:repeating-linear-gradient(#c9a26a 0 .6em,#9b7440 .6em 1.2em);border-radius:.3em}
+.rope::before{content:"";position:absolute;left:-.45em;top:-.5em;width:1.4em;height:1em;border-radius:.4em;background:#8a5a2b}
+.deco{position:absolute;transform:translate(-50%,-92%);line-height:1;pointer-events:none}
+.sign{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.sign b{background:#f7d79b;border:.3em solid #8a5a2b;border-radius:.6em;padding:.2em .8em;font-size:2.4em;color:#6b3d12;white-space:nowrap}
+.sign i{width:.6em;height:3em;background:#8a5a2b}
+.actors{position:absolute;inset:0}
+.avatar{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;transition:left .2s linear,top .2s linear;z-index:2}
 .avatar.me{transition:none;z-index:3}
-.avatar .face{font-size:clamp(20px,3.4vw,40px);line-height:1;background:#fff;border:3px solid;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center}
-.avatar.me .face{box-shadow:0 0 0 4px #fff,0 0 0 7px #111}
-.avatar .nm{margin-top:2px;font-size:clamp(9px,1.2vw,14px);color:#fff;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
-.avatar .bubble{position:absolute;bottom:100%;margin-bottom:4px;background:#fff;color:#111;font-size:clamp(10px,1.3vw,15px);padding:4px 8px;border-radius:10px;
-  white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:.2s;box-shadow:0 2px 6px #0003}
+.char{position:relative;width:5em;height:7em}
+.char .head{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:3.8em;line-height:1;z-index:2}
+.char .torso{position:absolute;left:1.55em;top:3.4em;width:1.9em;height:2.1em;border-radius:.7em .7em .5em .5em;box-shadow:inset 0 -.35em 0 #0003}
+.char .torso i{position:absolute;top:.35em;width:.55em;height:1.5em;border-radius:.3em;background:inherit;filter:brightness(.85);transform-origin:50% .2em}
+.char .torso i:first-child{left:-.45em}.char .torso i:last-child{right:-.45em}
+.char .legs i{position:absolute;top:5.2em;width:.62em;height:1.7em;border-radius:.3em;background:#4b3a2a;transform-origin:50% .2em}
+.char .legs i:first-child{left:1.85em}.char .legs i:last-child{left:2.55em}
+.avatar[data-m="1"] .legs i:first-child{animation:legA .36s infinite}
+.avatar[data-m="1"] .legs i:last-child{animation:legB .36s infinite}
+.avatar[data-m="1"] .torso i:first-child{animation:legB .36s infinite}
+.avatar[data-m="1"] .torso i:last-child{animation:legA .36s infinite}
+.avatar[data-m="1"] .char{animation:bob .18s infinite alternate}
+.avatar[data-m="3"] .legs i:first-child{transform:rotate(28deg)}.avatar[data-m="3"] .legs i:last-child{transform:rotate(-22deg)}
+.avatar[data-m="3"] .torso i{transform:rotate(150deg)}
+.avatar[data-m="2"] .torso i{transform:rotate(170deg)}
+.avatar[data-m="2"] .legs i:first-child{animation:legA .5s infinite}.avatar[data-m="2"] .legs i:last-child{animation:legB .5s infinite}
+@keyframes legA{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-28deg)}}
+@keyframes legB{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+@keyframes bob{to{transform:translateY(-.35em)}}
+.avatar .nm{margin-top:.2em;font-size:max(10px,1.7em);color:#fff;padding:.05em .5em;border-radius:.6em;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;border:1px solid #0003}
+.avatar.me .nm{outline:2px solid #fff}
+.avatar .bubble{position:absolute;bottom:100%;margin-bottom:.4em;background:#fff;color:#3b2a1a;font-size:max(11px,1.8em);padding:.25em .6em;border-radius:.7em;border:2px solid #6b3d12;
+  white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:.2s}
 .avatar .bubble.show{opacity:1;transform:none}
 .cl{padding:2px 0;font-size:14px;word-break:break-all}
 
 /* ---------- 학생 화면 ---------- */
 .phone{max-width:520px;margin:0 auto;min-height:100%;padding:12px;display:flex;flex-direction:column;gap:10px}
-.join h1{font-size:28px;text-align:center;margin:18px 0 4px}
+.join h1{font-size:34px;text-align:center;margin:18px 0 4px}
 .join p.sub{text-align:center;color:var(--mut);margin-bottom:10px}
-.lbl{font-size:13px;color:var(--mut);margin:10px 0 6px;font-weight:700}
+.lbl{font-size:13px;color:var(--mut);margin:10px 0 6px;font-weight:400}
 .avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.avgrid button{background:#fff;border:2px solid var(--line);font-size:26px;padding:6px 0;color:inherit}
+.avgrid button{background:#fff;border:2px solid var(--line);font-size:26px;padding:6px 0;color:inherit;box-shadow:none;text-shadow:none}
 .avgrid button.on{border-color:#111;background:#fffbe6}
 .teamrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.teamrow button{color:#fff;opacity:.55}
+.teamrow button{color:#fff;opacity:.55;box-shadow:inset 0 -4px 0 #0003;text-shadow:0 1px 0 #0004}
 .teamrow button.on{opacity:1;box-shadow:0 0 0 3px #111}
-.bigbtn{width:100%;font-size:20px;padding:16px;margin-top:14px;background:var(--accent)}
-.topbar{display:flex;align-items:center;gap:8px;font-weight:700}
+.bigbtn{width:100%;font-size:22px;padding:16px;margin-top:14px}
+.topbar{display:flex;align-items:center;gap:8px;font-weight:400}
 .topbar .pill{padding:4px 10px;border-radius:99px;color:#fff;font-size:14px}
 .topbar .sp{flex:1}
-.joy{position:relative;width:132px;height:132px;border-radius:50%;background:#fff;border:2px solid var(--line);touch-action:none;flex:none}
-.joy .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#1f2937}
+.pad{display:flex;justify-content:space-between;gap:10px;user-select:none;-webkit-user-select:none}
+.pad button{width:64px;height:58px;font-size:24px;padding:0}
+.padl,.padr{display:flex;gap:8px;align-items:center}
+.ud{display:flex;flex-direction:column;gap:6px}.ud button{height:42px;width:54px;font-size:18px;background:linear-gradient(#ffe08a,#f6c343);box-shadow:inset 0 -4px 0 #d39b16,0 2px 0 #6b3d12}
+.pad .jump{width:96px;height:90px;border-radius:50%;font-size:22px;background:linear-gradient(#7fd8ff,#2f9bea);box-shadow:inset 0 -5px 0 #1f73b5,0 2px 0 #134a75;text-shadow:0 1px 0 #134a75}
 .lobbyctl{display:flex;gap:12px;align-items:stretch}
 .chatbox{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-.chatlog{flex:1;min-height:80px;max-height:132px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.chatlog{flex:1;min-height:70px;max-height:110px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
 .chatin{display:flex;gap:6px}.chatin button{padding:.6em .8em;white-space:nowrap;flex:none}
 .notice{background:#fff7d6;border:1px solid #f3d36b;border-radius:12px;padding:10px;font-size:14px}
 
-.game{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-radius:20px;padding:18px;min-height:70vh;user-select:none;-webkit-user-select:none}
+.game{flex:1;border:4px solid #6b3d12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-radius:20px;padding:18px;min-height:70vh;user-select:none;-webkit-user-select:none}
 .game h2{font-size:26px}
-.game .huge{font-size:84px;font-weight:900;line-height:1}
+.game .huge{font-size:84px;font-weight:400;line-height:1}
 .game .how{color:#374151;font-size:16px;max-width:22em}
-.game .sub{font-size:18px;font-weight:700}
+.game .sub{font-size:18px;font-weight:400}
 .bar{width:100%;height:22px;background:#0001;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .2s}
-.tapzone{width:100%;padding:18px;border-radius:16px;border:2px dashed #0003;font-weight:700;color:#374151}
+.tapzone{width:100%;padding:18px;border-radius:16px;border:2px dashed #0003;font-weight:400;color:#374151}
 .flash{animation:fl .25s}
 @keyframes fl{0%{transform:scale(1.15)}100%{transform:none}}
 .ropesvg{width:100%;max-width:360px}
@@ -74,59 +116,59 @@ h1,h2,h3{letter-spacing:-.02em}
 .host{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;height:100vh}
 .stage{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .stage .head{display:flex;align-items:center;gap:12px}
-.stage .head h1{font-size:28px}
+.stage .head h1{font-size:38px}
 .stage .head .sp{flex:1}
 .stagebody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
 .side{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}
 .qrwrap{display:flex;gap:12px;align-items:center}
 .qrwrap svg{width:130px;height:130px;flex:none}
-.code{font-size:40px;font-weight:900;letter-spacing:.08em}
+.code{font-size:40px;font-weight:400;letter-spacing:.08em}
 .url{font-size:12px;color:var(--mut);word-break:break-all}
 .teams{display:grid;gap:6px}
-.trow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;font-weight:700}
+.trow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;font-weight:400}
 .trow .sp{flex:1}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.games button{background:#fff;color:var(--ink);border:2px solid var(--line);padding:12px 6px;font-size:15px}
+.games button{padding:12px 6px;font-size:17px}
 .games button .ic{font-size:26px;display:block}
 .plist{display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
 .plist span{background:#f1efe8;border-radius:8px;padding:2px 6px;display:inline-flex;gap:4px;align-items:center}
 .plist span b{cursor:pointer;color:#9ca3af;font-weight:400}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row button{padding:.5em .8em;font-size:14px}
-.seg button{background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:.45em .8em}
-.seg button.on{background:#1f2937;color:#fff}
+.seg button{background:#fff;color:var(--ink);border:2px solid var(--line);padding:.45em .8em;box-shadow:none;text-shadow:none}
+.seg button.on{background:linear-gradient(#ffb547,#ff8a12);color:#fff;border-color:#d9650a}
 .bigqr{position:fixed;inset:0;background:#fffe;display:grid;place-items:center;z-index:50;cursor:pointer;text-align:center}
 .bigqr svg{width:min(70vh,70vw);height:min(70vh,70vw)}
 .bigqr .code{font-size:72px}
 
 .overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
-.overlay .cd{font-size:220px;font-weight:900;color:#111;text-shadow:0 6px 0 #fff}
+.overlay .cd{font-size:220px;font-weight:400;color:#111;text-shadow:0 6px 0 #fff}
 .gtitle{display:flex;align-items:baseline;gap:14px}
-.gtitle .timer{font-size:44px;font-weight:900;margin-left:auto;font-variant-numeric:tabular-nums}
+.gtitle .timer{font-size:44px;font-weight:400;margin-left:auto;font-variant-numeric:tabular-nums}
 .lanes{display:flex;flex-direction:column;gap:14px}
-.lane{position:relative;height:84px;border-radius:14px;background:repeating-linear-gradient(90deg,#e9a36f 0 60px,#e39a63 60px 120px);border:3px solid #c77d48}
+.lane{position:relative;height:84px;border-radius:16px;background:linear-gradient(#7fd94f 0 14px,#4fae2f 14px 18px,#b07a3e 18px);border:3px solid #6b3d12}
 .lane .finish{position:absolute;right:46px;top:0;bottom:0;width:14px;background:repeating-linear-gradient(0deg,#111 0 10px,#fff 10px 20px)}
 .lane .runner{position:absolute;top:50%;transform:translate(-50%,-50%) scaleX(-1);font-size:58px;transition:left .25s linear}
-.lane .lbl2{position:absolute;left:10px;top:6px;color:#fff;font-weight:900;padding:2px 10px;border-radius:8px}
-.lane .val{position:absolute;right:68px;top:6px;font-weight:900;font-size:20px}
+.lane .lbl2{position:absolute;left:10px;top:6px;color:#fff;font-weight:400;padding:2px 10px;border-radius:8px}
+.lane .val{position:absolute;right:68px;top:6px;font-weight:400;font-size:20px}
 .meters{display:flex;gap:24px;justify-content:center;align-items:flex-end;height:56vh}
 .meter{width:120px;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
 .meter .tube{flex:1;width:100%;background:#0000000d;border-radius:18px;position:relative;overflow:hidden;border:3px solid #0001}
 .meter .fill{position:absolute;left:0;right:0;bottom:0;transition:height .12s linear}
-.meter .avg{font-size:28px;font-weight:900}
+.meter .avg{font-size:28px;font-weight:400}
 .ropes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .ropecard{border-radius:18px;padding:12px;text-align:center;border:3px solid}
 .ropecard>b{display:block}
-.ropecard .cnt{font-size:64px;font-weight:900;line-height:1}
-.ropecard .st{font-weight:700;height:1.4em}
-.lightbig{height:26vh;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;transition:background .15s}
+.ropecard .cnt{font-size:64px;font-weight:400;line-height:1}
+.ropecard .st{font-weight:400;height:1.4em}
+.lightbig{height:26vh;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:400;color:#fff;transition:background .15s}
 .bars{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-.hbar{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.hbar{display:flex;align-items:center;gap:10px;font-weight:400;font-size:20px}
 .hbar .bar{height:36px}
 .result{display:flex;flex-direction:column;gap:12px;align-items:center}
 .result h2{font-size:40px}
 .podium{display:flex;flex-direction:column;gap:10px;width:min(720px,100%)}
-.pod{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;color:#fff;font-size:26px;font-weight:900}
+.pod{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;color:#fff;font-size:26px;font-weight:400}
 .pod .sp{flex:1}
 .totals .trow{font-size:15px}
 .chatside .chatlog{max-height:200px}
@@ -138,7 +180,7 @@ h1,h2,h3{letter-spacing:-.02em}
 <div class="host">
   <section class="stage">
     <div class="head">
-      <h1>🏅 우리반 폰 운동회</h1>
+      <h1 class="logo">백영 모바일 운동회</h1>
       <span class="sp"></span>
       <span id="modeTag" class="url"></span>
       <button id="stopBtn" class="ghost hide">게임 중단</button>
@@ -293,13 +335,38 @@ function localNet() {
 }
 // 공통: 팀, 캐릭터, 게임 규칙, 센서
 const TEAMS = [
-  { name: "빨강팀", color: "#ef4444", soft: "#fee2e2" },
-  { name: "파랑팀", color: "#3b82f6", soft: "#dbeafe" },
-  { name: "초록팀", color: "#22c55e", soft: "#dcfce7" },
-  { name: "노랑팀", color: "#eab308", soft: "#fef9c3" },
+  { name: "지구팀", color: "#2f7ae5", soft: "#dbeafe", icon: "🌍" },
+  { name: "금성팀", color: "#e0a400", soft: "#fef3c7", icon: "🌟" },
+  { name: "목성팀", color: "#e2552d", soft: "#ffe4d6", icon: "🟠" },
+  { name: "토성팀", color: "#8b5cf6", soft: "#ede9fe", icon: "🪐" },
 ];
 const AVATARS = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐯", "🐸", "🐧", "🐥", "🐨", "🐹"];
 const MAP_W = 1000, MAP_H = 600;
+
+// ---- 대기실 지형 (옆에서 본 발판 맵, y는 발판 윗면) ----
+const GROUND_Y = 560;
+const PLATFORMS = [
+  { x1: 0, x2: 1000, y: GROUND_Y, ground: true },
+  { x1: 70, x2: 370, y: 440 }, { x1: 630, x2: 930, y: 440 },
+  { x1: 300, x2: 700, y: 320 },
+  { x1: 90, x2: 320, y: 200 }, { x1: 680, x2: 910, y: 200 },
+  { x1: 420, x2: 580, y: 95 },
+];
+const ROPES = [
+  { x: 220, top: 440, bottom: GROUND_Y }, { x: 500, top: 320, bottom: GROUND_Y },
+  { x: 695, top: 200, bottom: 320 }, { x: 500, top: 95, bottom: 320 - 40 },
+];
+
+// ---- 욕설 필터: 귀여운 말로 바꾸기 ----
+const BAD = ["시발", "씨발", "시바", "씨바", "씨팔", "시팔", "씹", "좆", "존나", "졸라", "병신", "븅신", "빙신", "ㅅㅂ", "ㅆㅂ", "ㅂㅅ", "ㅄ",
+  "좆같네", "좆같다", "좆같아", "좆같", "ㅈ같", "ㅈㄴ", "개새", "새끼", "섀끼", "미친", "ㅁㅊ", "닥쳐", "꺼져", "지랄", "ㅈㄹ", "니애미", "느금", "엠창", "fuck", "shit", "sibal", "tlqkf", "qudtls"];
+const CUTE = ["사랑해", "뿌잉뿌잉", "냠냠", "최고야", "반짝반짝", "말랑말랑", "헤헤", "고마워"];
+const GAP = "[\\s\\d_.,!?@#$%^&*~\\-+=/|'\"`:;()\\[\\]{}<>ㆍ·♡♥☆★]*";
+const BAD_RE = new RegExp(BAD.sort((a, b) => b.length - a.length).map((w) => [...w].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(GAP)).join("|"), "gi");
+function cleanText(s) {
+  let i = 0;
+  return String(s ?? "").replace(BAD_RE, () => CUTE[(i++ + String(s).length) % CUTE.length]);
+}
 
 const GAMES = {
   race:  { name: "흔들어 달리기", icon: "🏃", dur: 40000, goal: 70,
@@ -429,49 +496,93 @@ function ropePhase(beats, t) {
   const prev = i === 0 ? beats[0] - (beats[1] - beats[0]) : beats[i - 1];
   return (t - prev) / (beats[i] - prev);
 }
-// 대기실 지도: 캐릭터와 말풍선
+// 대기실: 옆에서 본 발판 맵 + 걸어 다니는 동물 캐릭터
+
+const pct = (v, d) => (v / d) * 100 + "%";
 
 class LobbyMap {
-  constructor(el, myId = null) {
-    this.el = el; this.myId = myId; this.nodes = new Map();
-    el.classList.add("map");
-    el.innerHTML = `<div class="map-deco">
-      <div class="track"></div><div class="tree" style="left:6%;top:10%">🌳</div><div class="tree" style="left:90%;top:14%">🌳</div>
-      <div class="tree" style="left:4%;top:78%">🌲</div><div class="tree" style="left:92%;top:80%">🌲</div>
-      <div class="flagline"></div></div>`;
+  // zoom > 1 이면 내 캐릭터를 따라가는 카메라 (핸드폰)
+  constructor(el, myId = null, zoom = 1) {
+    this.el = el; this.myId = myId; this.zoom = zoom; this.nodes = new Map();
+    el.classList.add("map"); if (zoom > 1) el.classList.add("follow");
+    el.innerHTML = `<div class="world"><div class="sky">
+        <div class="cloud" style="left:8%;top:9%"></div><div class="cloud c2" style="left:58%;top:5%"></div><div class="cloud c3" style="left:80%;top:30%"></div><div class="cloud c2" style="left:28%;top:34%"></div>
+        <div class="hill" style="left:-8%;width:52%"></div><div class="hill h2" style="left:34%;width:46%"></div><div class="hill" style="left:70%;width:44%"></div>
+      </div>${this.terrain()}<div class="sign" style="left:${pct(880, MAP_W)};top:${pct(560, MAP_H)}"><b>백영</b><i></i></div><div class="actors"></div></div>`;
+    this.world = el.querySelector(".world"); this.actors = el.querySelector(".actors");
+    new ResizeObserver(() => this.layout()).observe(el); this.layout();
+    this.cam = { x: 500, y: 400 };
   }
-  pos(x, y) { return `left:${(x / MAP_W) * 100}%;top:${(y / MAP_H) * 100}%`; }
+  terrain() {
+    let h = "";
+    for (const r of ROPES) h += `<div class="rope" style="left:${pct(r.x, MAP_W)};top:${pct(r.top - 6, MAP_H)};height:${pct(r.bottom - r.top + 6, MAP_H)}"></div>`;
+    PLATFORMS.forEach((p, i) => {
+      const th = p.ground ? MAP_H - p.y : 34;
+      h += `<div class="plat${p.ground ? " ground" : ""}" style="left:${pct(p.x1, MAP_W)};width:${pct(p.x2 - p.x1, MAP_W)};top:${pct(p.y, MAP_H)};height:${pct(th, MAP_H)}"></div>`;
+    });
+    const deco = [["🌳", 140, 200, 1.6], ["🌲", 860, 200, 1.4], ["🌷", 330, 440, 0.7], ["🌼", 660, 440, 0.7], ["🌻", 560, 320, 0.8], ["🌿", 320, 320, 0.7],
+      ["🌳", 40, 560, 1.8], ["🌸", 400, 560, 0.7], ["🌼", 600, 560, 0.6], ["🌷", 760, 560, 0.7], ["⛳", 500, 95, 0.9], ["🌿", 840, 440, 0.7]];
+    for (const [e, x, y, s] of deco) h += `<div class="deco" style="left:${pct(x, MAP_W)};top:${pct(y, MAP_H)};font-size:${s * 4.2}em">${e}</div>`;
+    return h;
+  }
+  layout() {
+    const cw = this.el.clientWidth; if (!cw) return;
+    const ww = cw * this.zoom;
+    this.world.style.width = ww + "px"; this.world.style.height = ww * (MAP_H / MAP_W) + "px";
+    this.world.style.fontSize = (ww / MAP_W) * 10 + "px"; // 1em = 지도 10칸
+    this.camera();
+  }
+  camera() {
+    if (this.zoom <= 1) return;
+    const cw = this.el.clientWidth, ch = this.el.clientHeight, ww = cw * this.zoom, wh = ww * (MAP_H / MAP_W);
+    const tx = Math.min(0, Math.max(cw - ww, cw / 2 - (this.cam.x / MAP_W) * ww));
+    const ty = Math.min(0, Math.max(ch - wh, ch * 0.62 - (this.cam.y / MAP_H) * wh));
+    this.world.style.transform = `translate(${tx}px,${ty}px)`;
+  }
+  node(id) {
+    let n = this.nodes.get(id);
+    if (!n) {
+      n = document.createElement("div"); n.className = "avatar" + (id === this.myId ? " me" : "");
+      n.innerHTML = `<div class="bubble"></div><div class="flip"><div class="char"><div class="legs"><i></i><i></i></div><div class="torso"><i></i><i></i></div><div class="head"></div></div></div><div class="nm"></div>`;
+      this.actors.appendChild(n); this.nodes.set(id, n);
+    }
+    return n;
+  }
+  paint(n, p) {
+    const t = TEAMS[p.team] || TEAMS[0];
+    n.querySelector(".head").textContent = p.av || "🐶";
+    n.querySelector(".torso").style.background = t.color;
+    const nm = n.querySelector(".nm"); nm.textContent = cleanText(p.name || ""); nm.style.background = t.color;
+  }
+  place(n, x, y, f, m) {
+    n.style.left = pct(x, MAP_W); n.style.top = pct(y, MAP_H);
+    n.querySelector(".flip").style.transform = f < 0 ? "scaleX(-1)" : "";
+    n.dataset.m = m || 0; // 0 서기, 1 걷기, 2 밧줄, 3 점프
+  }
   update(players) {
     const seen = new Set();
     for (const [id, p] of Object.entries(players || {})) {
       if (!p || p.x == null) continue;
       seen.add(id);
-      let n = this.nodes.get(id);
-      if (!n) {
-        n = document.createElement("div"); n.className = "avatar" + (id === this.myId ? " me" : "");
-        n.innerHTML = `<div class="bubble"></div><div class="face"></div><div class="nm"></div>`;
-        this.el.appendChild(n); this.nodes.set(id, n);
-      }
-      const t = TEAMS[p.team] || TEAMS[0];
-      n.querySelector(".face").textContent = p.av || "🙂";
-      n.querySelector(".face").style.borderColor = t.color;
-      n.querySelector(".nm").textContent = p.name || "";
-      n.querySelector(".nm").style.background = t.color;
-      if (id !== this.myId) n.style.cssText = this.pos(p.x, p.y);
+      const n = this.node(id); this.paint(n, p);
+      if (id !== this.myId) this.place(n, p.x, p.y, p.f, p.m);
     }
     for (const [id, n] of this.nodes) if (!seen.has(id)) { n.remove(); this.nodes.delete(id); }
   }
-  moveMe(x, y) { const n = this.nodes.get(this.myId); if (n) n.style.cssText = this.pos(x, y); }
+  moveMe(x, y, f, m) {
+    const n = this.nodes.get(this.myId); if (n) this.place(n, x, y, f, m);
+    this.cam.x = x; this.cam.y = y; this.camera();
+  }
   say(id, text) {
     const n = this.nodes.get(id); if (!n) return;
-    const b = n.querySelector(".bubble"); b.textContent = text; b.classList.add("show");
+    const b = n.querySelector(".bubble"); b.textContent = cleanText(text); b.classList.add("show");
     clearTimeout(n._bt); n._bt = setTimeout(() => b.classList.remove("show"), 4500);
   }
 }
 
 function chatLine(m) {
   const t = TEAMS[m.tm] || TEAMS[0];
-  return `<div class="cl"><b style="color:${t.color}">${esc(m.n)}</b> ${esc(m.tx)}</div>`;
+  return `<div class="cl"><b style="color:${t.color}">${esc(cleanText(m.n))}</b> ${esc(cleanText(m.tx))}</div>`;
 }
 
 
@@ -499,7 +610,7 @@ function qrSvg(cell) { const q = qrcode(0, "M"); q.addData(joinUrl); q.make(); r
 $("code").textContent = code;
 $("url").textContent = joinUrl;
 try { $("qr").innerHTML = qrSvg(4); } catch { $("qr").textContent = "QR 불러오기 실패"; }
-$("bigQrBtn").onclick = () => { $("bigQr").innerHTML = `<div>${qrSvg(8)}<div class="code">${code}</div><div>핸드폰 카메라로 찍고 입장하세요 · 화면 누르면 닫힘</div></div>`; $("bigQr").classList.remove("hide"); };
+$("bigQrBtn").onclick = () => { $("bigQr").innerHTML = `<div>${qrSvg(8)}<div class="logo" style="font-size:44px">백영 모바일 운동회</div><div class="code">${code}</div><div>핸드폰 카메라로 찍고 입장하세요 · 화면 누르면 닫힘</div></div>`; $("bigQr").classList.remove("hide"); };
 $("bigQr").onclick = () => $("bigQr").classList.add("hide");
 $("newRoomBtn").onclick = async () => { await net.remove(`rooms/${code}`); localStorage.removeItem("sd-host-room"); location.reload(); };
 
@@ -534,14 +645,14 @@ function renderSide() {
   const c = teamCounts();
   $("pcount").textContent = `(${Object.keys(players).length}명)`;
   $("teamSeg").innerHTML = [2, 3, 4].map((n) => `<button data-n="${n}" class="${n === nTeams() ? "on" : ""}">${n}팀</button>`).join("");
-  $("teamList").innerHTML = TEAMS.slice(0, nTeams()).map((t, i) => `<div class="trow" style="background:${t.soft}"><span style="color:${t.color}">●</span>${t.name}<span class="sp"></span>${c[i]}명</div>`).join("");
+  $("teamList").innerHTML = TEAMS.slice(0, nTeams()).map((t, i) => `<div class="trow" style="background:${t.soft}"><span>${t.icon}</span>${t.name}<span class="sp"></span>${c[i]}명</div>`).join("");
   $("totals").innerHTML = TEAMS.slice(0, nTeams()).map((t, i) => ({ t, i, v: totals[i] || 0 })).sort((a, b) => b.v - a.v)
-    .map(({ t, v }) => `<div class="trow" style="background:${t.soft}"><span style="color:${t.color}">●</span>${t.name}<span class="sp"></span>${v}점</div>`).join("");
+    .map(({ t, v }) => `<div class="trow" style="background:${t.soft}"><span>${t.icon}</span>${t.name}<span class="sp"></span>${v}점</div>`).join("");
   const playing = state.phase === "play";
   $("gameBtns").innerHTML = Object.entries(GAMES).map(([k, g]) => `<button data-g="${k}" ${playing ? "disabled" : ""}><span class="ic">${g.icon}</span>${g.name}</button>`).join("");
   $("chatToggle").textContent = state.chat === false ? "채팅 켜기" : "채팅 끄기";
   $("plist").innerHTML = Object.entries(players).sort((a, b) => (a[1].team - b[1].team) || String(a[1].name).localeCompare(b[1].name))
-    .map(([id, p]) => `<span style="border-left:4px solid ${TEAMS[p.team]?.color}">${esc(p.av)} ${esc(p.name)}<b data-kick="${esc(id)}">×</b></span>`).join("");
+    .map(([id, p]) => `<span style="border-left:4px solid ${TEAMS[p.team]?.color}">${esc(p.av)} ${esc(cleanText(p.name))}<b data-kick="${esc(id)}">×</b></span>`).join("");
   $("stopBtn").classList.toggle("hide", !playing);
   $("lobbyBtn").classList.toggle("hide", state.phase !== "result");
 }
