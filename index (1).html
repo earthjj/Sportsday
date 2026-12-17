@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#8fd3ff">
+<title>백영 모바일 운동회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#bfe6ff;--ink:#3b2a1a;--mut:#7a6a58;--card:#fffdf6;--line:#e9d9b8;--accent:#ff9a1f;--wood:#8a5a2b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(ellipse 18% 7% at 12% 14%,#fff 60%,#fff0 62%),radial-gradient(ellipse 14% 5% at 82% 9%,#fff 60%,#fff0 62%),radial-gradient(ellipse 16% 6% at 66% 88%,#ffffffcc 60%,#fff0 62%),linear-gradient(#7cc8ff,#cdeeff 70%,#e8f7ff);background-attachment:fixed}
+.logo{color:#fff;letter-spacing:.01em;text-shadow:0 3px 0 #6b3d12,3px 0 0 #6b3d12,-3px 0 0 #6b3d12,0 -3px 0 #6b3d12,2px 2px 0 #6b3d12,-2px 2px 0 #6b3d12,2px -2px 0 #6b3d12,-2px -2px 0 #6b3d12,0 6px 0 #0002}
+button{font:inherit;border:0;border-radius:14px;padding:.7em 1.1em;cursor:pointer;color:#fff;touch-action:manipulation;background:linear-gradient(#ffb547,#ff8a12);box-shadow:inset 0 -4px 0 #d9650a,0 2px 0 #6b3d12;text-shadow:0 1px 0 #a24b00}
+button:active,button.on{transform:translateY(2px);box-shadow:inset 0 -2px 0 #d9650a}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 var(--line);text-shadow:none}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;padding:.7em .9em;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%}
+.hide{display:none!important}
+.card{background:var(--card);border:3px solid #d9b77e;border-radius:18px;padding:14px;box-shadow:0 4px 0 #b88d4f55}
+h1,h2,h3{letter-spacing:-.01em;font-weight:400}
+b,strong{font-weight:400}
+
+/* ---------- 대기실 맵 (옆에서 본 발판) ---------- */
+.map{position:relative;width:100%;aspect-ratio:5/3;border-radius:20px;overflow:hidden;border:4px solid #6b3d12;background:#8fd3ff;box-shadow:0 5px 0 #0002}
+.map.follow{aspect-ratio:4/3.1}
+.world{position:absolute;left:0;top:0;will-change:transform}
+.sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#4fb3ff 0%,#8fd3ff 55%,#d6f1ff 100%)}
+.cloud{position:absolute;width:14%;height:7%;background:#fff;border-radius:99px;box-shadow:2em -1.2em 0 .4em #fff,5em -.4em 0 0 #fff;opacity:.95}
+.cloud.c2{width:10%;transform:scale(.8);opacity:.85}.cloud.c3{width:12%;opacity:.8}
+.hill{position:absolute;bottom:0;height:42%;width:50%;border-radius:50% 50% 0 0;background:#9edc7a;opacity:.8}
+.hill.h2{height:54%;background:#86cf6a;opacity:.7}
+.plat{position:absolute;border-radius:1.4em 1.4em 1em 1em;
+  background:radial-gradient(circle at 30% 40%,#0000 34%,#7a4f22 36% 42%,#0000 44%) 0 0/3.6em 2.6em,
+             radial-gradient(circle at 70% 70%,#0000 30%,#7a4f22 32% 38%,#0000 40%) 1.8em 1.2em/3.6em 2.6em,#b07a3e;
+  box-shadow:inset 0 -.5em 0 #00000026}
+.plat::before{content:"";position:absolute;left:-.3em;right:-.3em;top:-.5em;height:1.5em;border-radius:1em;
+  background:radial-gradient(circle at 50% 100%,#5cbf3a 55%,#0000 57%) 0 100%/1.4em 1em repeat-x,linear-gradient(#8be05a,#5cbf3a);box-shadow:0 .3em 0 #3f9a28}
+.plat.ground{border-radius:0}
+.plat.ground::before{left:0;right:0}
+.rope{position:absolute;width:.5em;margin-left:-.25em;background:repeating-linear-gradient(#c9a26a 0 .6em,#9b7440 .6em 1.2em);border-radius:.3em}
+.rope::before{content:"";position:absolute;left:-.45em;top:-.5em;width:1.4em;height:1em;border-radius:.4em;background:#8a5a2b}
+.deco{position:absolute;transform:translate(-50%,-92%);line-height:1;pointer-events:none}
+.sign{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.sign b{background:#f7d79b;border:.3em solid #8a5a2b;border-radius:.6em;padding:.2em .8em;font-size:2.4em;color:#6b3d12;white-space:nowrap}
+.sign i{width:.6em;height:3em;background:#8a5a2b}
+.actors{position:absolute;inset:0}
+.avatar{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;transition:left .2s linear,top .2s linear;z-index:2}
+.avatar.me{transition:none;z-index:3}
+.char{position:relative;width:5em;height:7em}
+.char .head{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:3.8em;line-height:1;z-index:2}
+.char .torso{position:absolute;left:1.55em;top:3.4em;width:1.9em;height:2.1em;border-radius:.7em .7em .5em .5em;box-shadow:inset 0 -.35em 0 #0003}
+.char .torso i{position:absolute;top:.35em;width:.55em;height:1.5em;border-radius:.3em;background:inherit;filter:brightness(.85);transform-origin:50% .2em}
+.char .torso i:first-child{left:-.45em}.char .torso i:last-child{right:-.45em}
+.char .legs i{position:absolute;top:5.2em;width:.62em;height:1.7em;border-radius:.3em;background:#4b3a2a;transform-origin:50% .2em}
+.char .legs i:first-child{left:1.85em}.char .legs i:last-child{left:2.55em}
+.avatar[data-m="1"] .legs i:first-child{animation:legA .36s infinite}
+.avatar[data-m="1"] .legs i:last-child{animation:legB .36s infinite}
+.avatar[data-m="1"] .torso i:first-child{animation:legB .36s infinite}
+.avatar[data-m="1"] .torso i:last-child{animation:legA .36s infinite}
+.avatar[data-m="1"] .char{animation:bob .18s infinite alternate}
+.avatar[data-m="3"] .legs i:first-child{transform:rotate(28deg)}.avatar[data-m="3"] .legs i:last-child{transform:rotate(-22deg)}
+.avatar[data-m="3"] .torso i{transform:rotate(150deg)}
+.avatar[data-m="2"] .torso i{transform:rotate(170deg)}
+.avatar[data-m="2"] .legs i:first-child{animation:legA .5s infinite}.avatar[data-m="2"] .legs i:last-child{animation:legB .5s infinite}
+@keyframes legA{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-28deg)}}
+@keyframes legB{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+@keyframes bob{to{transform:translateY(-.35em)}}
+.avatar .nm{margin-top:.2em;font-size:max(10px,1.7em);color:#fff;padding:.05em .5em;border-radius:.6em;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis;border:1px solid #0003}
+.avatar.me .nm{outline:2px solid #fff}
+.avatar .bubble{position:absolute;bottom:100%;margin-bottom:.4em;background:#fff;color:#3b2a1a;font-size:max(11px,1.8em);padding:.25em .6em;border-radius:.7em;border:2px solid #6b3d12;
+  white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(4px);transition:.2s}
+.avatar .bubble.show{opacity:1;transform:none}
+.cl{padding:2px 0;font-size:14px;word-break:break-all}
+
+/* ---------- 학생 화면 ---------- */
+.phone{max-width:520px;margin:0 auto;min-height:100%;padding:12px;display:flex;flex-direction:column;gap:10px}
+.join h1{font-size:34px;text-align:center;margin:18px 0 4px}
+.join p.sub{text-align:center;color:var(--mut);margin-bottom:10px}
+.lbl{font-size:13px;color:var(--mut);margin:10px 0 6px;font-weight:400}
+.avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.avgrid button{background:#fff;border:2px solid var(--line);font-size:26px;padding:6px 0;color:inherit;box-shadow:none;text-shadow:none}
+.avgrid button.on{border-color:#111;background:#fffbe6}
+.teamrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.teamrow button{color:#fff;opacity:.55;box-shadow:inset 0 -4px 0 #0003;text-shadow:0 1px 0 #0004}
+.teamrow button.on{opacity:1;box-shadow:0 0 0 3px #111}
+.bigbtn{width:100%;font-size:22px;padding:16px;margin-top:14px}
+.topbar{display:flex;align-items:center;gap:8px;font-weight:400}
+.topbar .pill{padding:4px 10px;border-radius:99px;color:#fff;font-size:14px}
+.topbar .sp{flex:1}
+.pad{display:flex;justify-content:space-between;gap:10px;user-select:none;-webkit-user-select:none}
+.pad button{width:64px;height:58px;font-size:24px;padding:0}
+.padl,.padr{display:flex;gap:8px;align-items:center}
+.ud{display:flex;flex-direction:column;gap:6px}.ud button{height:42px;width:54px;font-size:18px;background:linear-gradient(#ffe08a,#f6c343);box-shadow:inset 0 -4px 0 #d39b16,0 2px 0 #6b3d12}
+.pad .jump{width:96px;height:90px;border-radius:50%;font-size:22px;background:linear-gradient(#7fd8ff,#2f9bea);box-shadow:inset 0 -5px 0 #1f73b5,0 2px 0 #134a75;text-shadow:0 1px 0 #134a75}
+.lobbyctl{display:flex;gap:12px;align-items:stretch}
+.chatbox{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.chatlog{flex:1;min-height:70px;max-height:110px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.chatin{display:flex;gap:6px}.chatin button{padding:.6em .8em;white-space:nowrap;flex:none}
+.notice{background:#fff7d6;border:1px solid #f3d36b;border-radius:12px;padding:10px;font-size:14px}
+
+.game{flex:1;border:4px solid #6b3d12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-radius:20px;padding:18px;min-height:70vh;user-select:none;-webkit-user-select:none}
+.game h2{font-size:26px}
+.game .huge{font-size:84px;font-weight:400;line-height:1}
+.game .how{color:#374151;font-size:16px;max-width:22em}
+.game .sub{font-size:18px;font-weight:400}
+.bar{width:100%;height:22px;background:#0001;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .2s}
+.tapzone{width:100%;padding:18px;border-radius:16px;border:2px dashed #0003;font-weight:400;color:#374151}
+.flash{animation:fl .25s}
+@keyframes fl{0%{transform:scale(1.15)}100%{transform:none}}
+.ropesvg{width:100%;max-width:360px}
+
+/* ---------- 선생님 화면 ---------- */
+.host{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;height:100vh}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.stage .head{display:flex;align-items:center;gap:12px}
+.stage .head h1{font-size:38px}
+.stage .head .sp{flex:1}
+.stagebody{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
+.side{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}
+.qrwrap{display:flex;gap:12px;align-items:center}
+.qrwrap svg{width:130px;height:130px;flex:none}
+.code{font-size:40px;font-weight:400;letter-spacing:.08em}
+.url{font-size:12px;color:var(--mut);word-break:break-all}
+.teams{display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;font-weight:400}
+.trow .sp{flex:1}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.games button{padding:12px 6px;font-size:17px}
+.games button .ic{font-size:26px;display:block}
+.plist{display:flex;flex-wrap:wrap;gap:4px;font-size:13px}
+.plist span{background:#f1efe8;border-radius:8px;padding:2px 6px;display:inline-flex;gap:4px;align-items:center}
+.plist span b{cursor:pointer;color:#9ca3af;font-weight:400}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row button{padding:.5em .8em;font-size:14px}
+.seg button{background:#fff;color:var(--ink);border:2px solid var(--line);padding:.45em .8em;box-shadow:none;text-shadow:none}
+.seg button.on{background:linear-gradient(#ffb547,#ff8a12);color:#fff;border-color:#d9650a}
+.bigqr{position:fixed;inset:0;background:#fffe;display:grid;place-items:center;z-index:50;cursor:pointer;text-align:center}
+.bigqr svg{width:min(70vh,70vw);height:min(70vh,70vw)}
+.bigqr .code{font-size:72px}
+
+.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
+.overlay .cd{font-size:220px;font-weight:400;color:#111;text-shadow:0 6px 0 #fff}
+.gtitle{display:flex;align-items:baseline;gap:14px}
+.gtitle .timer{font-size:44px;font-weight:400;margin-left:auto;font-variant-numeric:tabular-nums}
+.lanes{display:flex;flex-direction:column;gap:14px}
+.lane{position:relative;height:84px;border-radius:16px;background:linear-gradient(#7fd94f 0 14px,#4fae2f 14px 18px,#b07a3e 18px);border:3px solid #6b3d12}
+.lane .finish{position:absolute;right:46px;top:0;bottom:0;width:14px;background:repeating-linear-gradient(0deg,#111 0 10px,#fff 10px 20px)}
+.lane .runner{position:absolute;top:50%;transform:translate(-50%,-50%) scaleX(-1);font-size:58px;transition:left .25s linear}
+.lane .lbl2{position:absolute;left:10px;top:6px;color:#fff;font-weight:400;padding:2px 10px;border-radius:8px}
+.lane .val{position:absolute;right:68px;top:6px;font-weight:400;font-size:20px}
+.meters{display:flex;gap:24px;justify-content:center;align-items:flex-end;height:56vh}
+.meter{width:120px;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.meter .tube{flex:1;width:100%;background:#0000000d;border-radius:18px;position:relative;overflow:hidden;border:3px solid #0001}
+.meter .fill{position:absolute;left:0;right:0;bottom:0;transition:height .12s linear}
+.meter .avg{font-size:28px;font-weight:400}
+.ropes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ropecard{border-radius:18px;padding:12px;text-align:center;border:3px solid}
+.ropecard>b{display:block}
+.ropecard .cnt{font-size:64px;font-weight:400;line-height:1}
+.ropecard .st{font-weight:400;height:1.4em}
+.lightbig{height:26vh;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:400;color:#fff;transition:background .15s}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.hbar{display:flex;align-items:center;gap:10px;font-weight:400;font-size:20px}
+.hbar .bar{height:36px}
+.result{display:flex;flex-direction:column;gap:12px;align-items:center}
+.result h2{font-size:40px}
+.podium{display:flex;flex-direction:column;gap:10px;width:min(720px,100%)}
+.pod{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;color:#fff;font-size:26px;font-weight:400}
+.pod .sp{flex:1}
+.totals .trow{font-size:15px}
+.chatside .chatlog{max-height:200px}
+
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+  <!-- 입장 -->
+  <div id="vCode" class="join hide">
+    <h1 class="logo">백영 모바일 운동회</h1>
+    <p class="sub">선생님 화면의 입장 코드 4자리를 입력하세요</p>
+    <input id="codeIn" inputmode="numeric" maxlength="4" placeholder="예: 1234" style="font-size:28px;text-align:center">
+    <button class="bigbtn" id="codeGo">다음</button>
+  </div>
+
+  <div id="vJoin" class="join hide">
+    <h1 class="logo">백영 모바일 운동회</h1>
+    <p class="sub">방 <b id="jCode"></b></p>
+    <div class="lbl">이름</div>
+    <input id="nameIn" maxlength="8" placeholder="이름 (8자까지)">
+    <div class="lbl">캐릭터</div>
+    <div class="avgrid" id="avGrid"></div>
+    <div class="lbl">팀</div>
+    <div class="teamrow" id="teamPick"></div>
+    <button class="bigbtn" id="joinBtn">입장하기</button>
+    <p class="sub" style="font-size:13px;margin-top:10px">입장하면 '동작 센서' 허용을 물어봐요. 꼭 <b>허용</b>을 눌러 주세요.</p>
+  </div>
+
+  <!-- 대기실 -->
+  <div id="vLobby" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <div class="topbar">
+      <span id="meAv" style="font-size:26px"></span><span id="meName"></span>
+      <span class="pill" id="mePill"></span>
+      <span class="sp"></span><span class="url" id="lCode"></span>
+    </div>
+    <div id="mapEl"></div>
+    <div class="pad">
+      <div class="padl"><button data-k="L">◀</button><button data-k="R">▶</button></div>
+      <div class="padr"><div class="ud"><button data-k="U">▲</button><button data-k="D">▼</button></div><button data-k="J" class="jump">점프</button></div>
+    </div>
+    <div id="sensorWarn" class="notice hide"></div>
+    <div class="lobbyctl">
+      <div class="chatbox">
+        <div class="chatlog" id="chatlog"></div>
+        <div class="chatin"><input id="chatIn" maxlength="40" placeholder="채팅 (40자)" enterkeyhint="send"><button id="chatSend">전송</button></div>
+      </div>
+    </div>
+    <p class="url" style="text-align:center">◀ ▶ 걷기 · 점프 · 밧줄 앞에서 ▲▼ 오르내리기 · ▼+점프로 아래로 내려가기<br>팀 이름을 누르면 팀을 바꿀 수 있어요 (선생님이 고정하면 🔒)</p>
+  </div>
+
+  <!-- 게임 / 결과 -->
+  <div id="vGame" class="game hide"></div>
+  <div id="vMsg" class="join hide"></div>
+</div>
+<script type="module">
+const firebaseConfig = { databaseURL: "https://abcdef-d749c-default-rtdb.asia-southeast1.firebasedatabase.app" };
+// 네트워크 계층: Firebase Realtime Database 또는 체험 모드(같은 브라우저 탭끼리)
+
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+async function connect() {
+  if (firebaseConfig && firebaseConfig.databaseURL) return firebaseNet();
+  return localNet();
+}
+
+async function firebaseNet() {
+  const appMod = await import(FB + "firebase-app.js");
+  const d = await import(FB + "firebase-database.js");
+  const app = appMod.initializeApp(firebaseConfig);
+  const db = d.getDatabase(app);
+  let offset = 0;
+  d.onValue(d.ref(db, ".info/serverTimeOffset"), (s) => { offset = s.val() || 0; });
+  const r = (p) => d.ref(db, p);
+  return {
+    mode: "firebase",
+    now: () => Date.now() + offset,
+    get: async (p) => (await d.get(r(p))).val(),
+    set: (p, v) => d.set(r(p), v),
+    update: (p, v) => d.update(r(p), v),
+    remove: (p) => d.remove(r(p)),
+    push: (p, v) => d.push(r(p), v),
+    on: (p, cb) => d.onValue(r(p), (s) => cb(s.val())),
+    onLast: (p, n, cb) => d.onValue(d.query(r(p), d.limitToLast(n)), (s) => cb(s.val())),
+    // 연결될 때마다 fn 실행 + 끊기면 path 삭제 예약
+    onConnected: (path, fn) => d.onValue(r(".info/connected"), (s) => {
+      if (s.val() === true) { d.onDisconnect(r(path)).remove(); fn(); }
+    }),
+  };
+}
+
+// ---------- 체험 모드: 같은 브라우저의 탭끼리 BroadcastChannel로 연결 ----------
+function localNet() {
+  const KEY = "sportsday-demo";
+  const ch = new BroadcastChannel(KEY);
+  const listeners = new Set();
+  let tree = {}, inited = false;
+  const parts = (p) => p.split("/").filter(Boolean);
+  const getAt = (t, p) => parts(p).reduce((o, k) => (o == null ? undefined : o[k]), t);
+  function setAt(t, p, v) {
+    const ks = parts(p); let o = t;
+    for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== "object" || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+    if (v === null || v === undefined) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+  }
+  function fire() {
+    for (const l of listeners) {
+      let v = getAt(tree, l.p);
+      if (v !== undefined && l.n && typeof v === "object") {
+        const ks = Object.keys(v).sort().slice(-l.n); const o = {}; ks.forEach((k) => (o[k] = v[k])); v = o;
+      }
+      const j = JSON.stringify(v ?? null);
+      if (j !== l.last) { l.last = j; l.cb(v ?? null); }
+    }
+  }
+  let saveT = 0, fireQ = false;
+  function changed() {
+    if (!fireQ) { fireQ = true; queueMicrotask(() => { fireQ = false; fire(); }); }
+    clearTimeout(saveT); saveT = setTimeout(() => localStorage.setItem(KEY, JSON.stringify(tree)), 400);
+  }
+  const apply = (ops) => ops.forEach(([p, v]) => setAt(tree, p, v));
+  function op(ops) { apply(ops); ch.postMessage({ t: "op", ops }); changed(); }
+  const ready = new Promise((res) => {
+    ch.onmessage = (e) => {
+      const m = e.data;
+      if (m.t === "hello" && inited) ch.postMessage({ t: "snap", tree });
+      else if (m.t === "snap" && !inited) { tree = m.tree; inited = true; changed(); res(); }
+      else if (m.t === "op" && inited) { apply(m.ops); changed(); }
+    };
+    ch.postMessage({ t: "hello" });
+    setTimeout(() => { if (!inited) { try { tree = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { tree = {}; } inited = true; changed(); res(); } }, 350);
+  });
+  const sub = (p, n, cb) => { const l = { p, n, cb, last: undefined }; listeners.add(l); ready.then(() => setTimeout(fire, 0)); return () => listeners.delete(l); };
+  let seq = 0;
+  const myKeys = [];
+  addEventListener("pagehide", () => { if (myKeys.length) op(myKeys.map((p) => [p, null])); });
+  return {
+    mode: "local",
+    now: () => Date.now(),
+    get: async (p) => { await ready; return getAt(tree, p) ?? null; },
+    set: async (p, v) => { await ready; op([[p, v]]); },
+    update: async (p, obj) => { await ready; op(Object.keys(obj).map((k) => [p + "/" + k, obj[k]])); },
+    remove: async (p) => { await ready; op([[p, null]]); },
+    push: async (p, v) => { await ready; const k = Date.now().toString(36).padStart(9, "0") + (seq++).toString(36).padStart(3, "0") + Math.random().toString(36).slice(2, 5); op([[p + "/" + k, v]]); },
+    on: (p, cb) => sub(p, 0, cb),
+    onLast: (p, n, cb) => sub(p, n, cb),
+    onConnected: (path, fn) => { myKeys.push(path); ready.then(fn); },
+  };
+}
+// 공통: 팀, 캐릭터, 게임 규칙, 센서
+const TEAMS = [
+  { name: "지구팀", color: "#2f7ae5", soft: "#dbeafe", icon: "🌍" },
+  { name: "금성팀", color: "#e0a400", soft: "#fef3c7", icon: "🌟" },
+  { name: "목성팀", color: "#e2552d", soft: "#ffe4d6", icon: "🟠" },
+  { name: "토성팀", color: "#8b5cf6", soft: "#ede9fe", icon: "🪐" },
+];
+const AVATARS = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐯", "🐸", "🐧", "🐥", "🐨", "🐹"];
+const MAP_W = 1000, MAP_H = 600;
+
+// ---- 대기실 지형 (옆에서 본 발판 맵, y는 발판 윗면) ----
+const GROUND_Y = 560;
+const PLATFORMS = [
+  { x1: 0, x2: 1000, y: GROUND_Y, ground: true },
+  { x1: 70, x2: 370, y: 440 }, { x1: 630, x2: 930, y: 440 },
+  { x1: 300, x2: 700, y: 320 },
+  { x1: 90, x2: 320, y: 200 }, { x1: 680, x2: 910, y: 200 },
+  { x1: 420, x2: 580, y: 95 },
+];
+const ROPES = [
+  { x: 220, top: 440, bottom: GROUND_Y }, { x: 500, top: 320, bottom: GROUND_Y },
+  { x: 695, top: 200, bottom: 320 }, { x: 500, top: 95, bottom: 320 - 40 },
+];
+
+// ---- 욕설 필터: 귀여운 말로 바꾸기 ----
+const BAD = ["시발", "씨발", "시바", "씨바", "씨팔", "시팔", "씹", "좆", "존나", "졸라", "병신", "븅신", "빙신", "ㅅㅂ", "ㅆㅂ", "ㅂㅅ", "ㅄ",
+  "좆같네", "좆같다", "좆같아", "좆같", "ㅈ같", "ㅈㄴ", "개새", "새끼", "섀끼", "미친", "ㅁㅊ", "닥쳐", "꺼져", "지랄", "ㅈㄹ", "니애미", "느금", "엠창", "fuck", "shit", "sibal", "tlqkf", "qudtls"];
+const CUTE = ["사랑해", "뿌잉뿌잉", "냠냠", "최고야", "반짝반짝", "말랑말랑", "헤헤", "고마워"];
+const GAP = "[\\s\\d_.,!?@#$%^&*~\\-+=/|'\"`:;()\\[\\]{}<>ㆍ·♡♥☆★]*";
+const BAD_RE = new RegExp(BAD.sort((a, b) => b.length - a.length).map((w) => [...w].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(GAP)).join("|"), "gi");
+function cleanText(s) {
+  let i = 0;
+  return String(s ?? "").replace(BAD_RE, () => CUTE[(i++ + String(s).length) % CUTE.length]);
+}
+
+const GAMES = {
+  race:  { name: "흔들어 달리기", icon: "🏃", dur: 40000, goal: 70,
+           how: "핸드폰을 힘껏 흔들면 팀 주자가 달려요. 팀 평균이 먼저 결승선에 닿는 팀이 이겨요!" },
+  rope:  { name: "단체 줄넘기", icon: "🪢", dur: 45000, need: 0.7,
+           how: "줄이 바닥에 닿을 때 한 번 '툭' 흔들어 점프! 팀원 70% 이상이 같이 넘어야 성공. 미리 흔들면 걸려요." },
+  light: { name: "무궁화꽃 흔들기", icon: "🌸", dur: 40000,
+           how: "초록불일 때 흔들면 +1, 빨간불일 때 흔들면 -3! 빨간불엔 핸드폰을 꼭 멈춰요." },
+  react: { name: "반응속도 대결", icon: "⚡", rounds: 6,
+           how: "빨강이 초록으로 바뀌는 순간 화면을 톡! 미리 누르면 그 판은 실격(1초). 6판 평균이 빠른 팀이 이겨요." },
+  balance: { name: "수평 잡기", icon: "🎯", dur: 30000, inner: 0.34,
+           how: "핸드폰을 평평하게 들고 구슬이 가운데 원 안에 머물게 버텨요. 바람이 불어서 구슬이 밀려요! 원 안에 있던 시간이 점수." },
+};
+
+// ---- 반응속도: 판마다 초록불 시각 ----
+const REACT_WINDOW = 1000; // 초록불 뒤 1초 안에 눌러야 함, 못 누르거나 실격이면 1000ms
+function reactSchedule(seed, rounds = 6) {
+  const rnd = mulberry32(seed ^ 0x5bd1e995); const out = []; let t = 600;
+  for (let k = 0; k < rounds; k++) { const g = t + 1800 + rnd() * 2600; out.push({ s: t, g, e: g + REACT_WINDOW }); t = g + REACT_WINDOW + 1300; }
+  return { rounds: out, dur: t };
+}
+const RANK_POINTS = [10, 6, 3, 1];
+const COUNTDOWN = 4000;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function mulberry32(a) {
+  return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// ---- 단체 줄넘기: 박자 시각(게임 시작 기준 ms) ----
+const ROPE_EARLY = 380, ROPE_LATE = 260;
+function ropeBeats(dur) {
+  const out = []; let t = 1600, k = 0;
+  while (t < dur - 300) { out.push(t); t += Math.max(950, 1600 - k * 22); k++; }
+  return out;
+}
+
+// ---- 무궁화꽃: 신호 구간 [{s,e,green}] ----
+const RED_GRACE = 450;
+function lightSchedule(seed, dur) {
+  const rnd = mulberry32(seed); const out = []; let t = 0, g = true;
+  while (t < dur) { const len = g ? 2200 + rnd() * 3300 : 1600 + rnd() * 1600; out.push({ s: t, e: Math.min(dur, t + len), green: g }); t += len; g = !g; }
+  return out;
+}
+const lightAt = (sch, t) => sch.find((x) => t >= x.s && t < x.e) || sch[sch.length - 1];
+
+// ---- 순위 매기기 (동점 공동순위) ----
+function rankTeams(scores) { // scores: [{team, score, n}]
+  const s = scores.filter((x) => x.n > 0).sort((a, b) => b.score - a.score);
+  let rank = 0, prev = null;
+  s.forEach((x, i) => { if (prev === null || x.score !== prev) rank = i; prev = x.score; x.rank = rank; x.pts = RANK_POINTS[rank] ?? 0; });
+  return s;
+}
+
+// ---- 흔들기 감지 ----
+// onShake(strength) 호출. 센서가 없으면 화면 탭으로 대신함(fallback).
+class ShakeDetector {
+  constructor(onShake) {
+    this.onShake = onShake; this.g = null; this.armed = true; this.lastT = 0; this.ok = false; this.mag = 0;
+    this.handler = (e) => this.motion(e);
+    this.tilt = { b: 0, g: 0, ok: false }; // 앞뒤(beta), 좌우(gamma) 기울기
+    this.ohandler = (e) => { if (e.beta == null) return; this.tilt.b = e.beta; this.tilt.g = e.gamma; this.tilt.ok = true; };
+  }
+  async requestPermission() {
+    let granted = true;
+    try {
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+        granted = (await DeviceMotionEvent.requestPermission()) === "granted";
+      }
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        await DeviceOrientationEvent.requestPermission();
+      }
+    } catch { granted = false; }
+    // 허용 여부와 상관없이 듣기: 실제로 값이 들어오는지(this.ok)로 판단
+    removeEventListener("devicemotion", this.handler);
+    addEventListener("devicemotion", this.handler);
+    removeEventListener("deviceorientation", this.ohandler);
+    addEventListener("deviceorientation", this.ohandler);
+    return granted;
+  }
+  motion(e) {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    this.ok = true;
+    const v = [a.x, a.y, a.z];
+    if (!this.g) this.g = v.slice();
+    for (let i = 0; i < 3; i++) this.g[i] = this.g[i] * 0.9 + v[i] * 0.1; // 중력 추정
+    const lin = Math.hypot(v[0] - this.g[0], v[1] - this.g[1], v[2] - this.g[2]);
+    this.mag = lin;
+    const now = performance.now();
+    if (this.armed) {
+      if (lin > 11 && now - this.lastT > 170) { this.armed = false; this.peak = lin; this.lastT = now; this.onShake(lin); }
+    } else {
+      this.peak = Math.max(this.peak, lin);
+      if (lin < Math.max(5, this.peak * 0.4) || now - this.lastT > 600) this.armed = true; // 세기가 충분히 줄면 다음 흔들기 준비
+    }
+  }
+  tap() { const now = performance.now(); if (now - this.lastT > 170) { this.lastT = now; this.onShake(12); } }
+}
+
+// ---- 마이크 음량 ----
+class MicMeter {
+  constructor() { this.ctx = null; this.an = null; this.stream = null; this.buf = null; }
+  ensureCtx() { if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) this.ctx = new C(); } if (this.ctx?.state === "suspended") this.ctx.resume(); return this.ctx; }
+  async start() {
+    this.ensureCtx(); if (!this.ctx) return false;
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch { return false; }
+    const src = this.ctx.createMediaStreamSource(this.stream);
+    this.an = this.ctx.createAnalyser(); this.an.fftSize = 1024; src.connect(this.an);
+    this.buf = new Float32Array(this.an.fftSize);
+    return true;
+  }
+  level() { // 0~100
+    if (!this.an) return 0;
+    this.an.getFloatTimeDomainData(this.buf);
+    let s = 0; for (const x of this.buf) s += x * x;
+    const db = 20 * Math.log10(Math.sqrt(s / this.buf.length) + 1e-8);
+    return clamp(((db + 55) / 47) * 100, 0, 100);
+  }
+  stop() { this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null; this.an = null; }
+}
+
+// ---- 효과음 (선생님 화면) ----
+let actx = null;
+function beep(freq = 880, ms = 120, vol = 0.25, type = "sine") {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000);
+    o.start(t); o.stop(t + ms / 1000 + 0.02);
+  } catch {}
+}
+
+// 줄 그리기용: 직전/다음 박자 사이 위상(0=바닥)
+function ropePhase(beats, t) {
+  let i = beats.findIndex((b) => b > t);
+  if (i === -1) return 0;
+  const prev = i === 0 ? beats[0] - (beats[1] - beats[0]) : beats[i - 1];
+  return (t - prev) / (beats[i] - prev);
+}
+// 대기실: 옆에서 본 발판 맵 + 걸어 다니는 동물 캐릭터
+
+const pct = (v, d) => (v / d) * 100 + "%";
+
+class LobbyMap {
+  // zoom > 1 이면 내 캐릭터를 따라가는 카메라 (핸드폰)
+  constructor(el, myId = null, zoom = 1) {
+    this.el = el; this.myId = myId; this.zoom = zoom; this.nodes = new Map();
+    el.classList.add("map"); if (zoom > 1) el.classList.add("follow");
+    el.innerHTML = `<div class="world"><div class="sky">
+        <div class="cloud" style="left:8%;top:9%"></div><div class="cloud c2" style="left:58%;top:5%"></div><div class="cloud c3" style="left:80%;top:30%"></div><div class="cloud c2" style="left:28%;top:34%"></div>
+        <div class="hill" style="left:-8%;width:52%"></div><div class="hill h2" style="left:34%;width:46%"></div><div class="hill" style="left:70%;width:44%"></div>
+      </div>${this.terrain()}<div class="sign" style="left:${pct(880, MAP_W)};top:${pct(560, MAP_H)}"><b>백영</b><i></i></div><div class="actors"></div></div>`;
+    this.world = el.querySelector(".world"); this.actors = el.querySelector(".actors");
+    this.cam = { x: 500, y: 400 };
+    new ResizeObserver(() => this.layout()).observe(el); this.layout();
+  }
+  terrain() {
+    let h = "";
+    for (const r of ROPES) h += `<div class="rope" style="left:${pct(r.x, MAP_W)};top:${pct(r.top - 6, MAP_H)};height:${pct(r.bottom - r.top + 6, MAP_H)}"></div>`;
+    PLATFORMS.forEach((p, i) => {
+      const th = p.ground ? MAP_H - p.y : 34;
+      h += `<div class="plat${p.ground ? " ground" : ""}" style="left:${pct(p.x1, MAP_W)};width:${pct(p.x2 - p.x1, MAP_W)};top:${pct(p.y, MAP_H)};height:${pct(th, MAP_H)}"></div>`;
+    });
+    const deco = [["🌳", 140, 200, 1.6], ["🌲", 860, 200, 1.4], ["🌷", 330, 440, 0.7], ["🌼", 660, 440, 0.7], ["🌻", 560, 320, 0.8], ["🌿", 320, 320, 0.7],
+      ["🌳", 40, 560, 1.8], ["🌸", 400, 560, 0.7], ["🌼", 600, 560, 0.6], ["🌷", 760, 560, 0.7], ["⛳", 500, 95, 0.9], ["🌿", 840, 440, 0.7]];
+    for (const [e, x, y, s] of deco) h += `<div class="deco" style="left:${pct(x, MAP_W)};top:${pct(y, MAP_H)};font-size:${s * 4.2}em">${e}</div>`;
+    return h;
+  }
+  layout() {
+    const cw = this.el.clientWidth; if (!cw) return;
+    const ww = cw * this.zoom;
+    this.world.style.width = ww + "px"; this.world.style.height = ww * (MAP_H / MAP_W) + "px";
+    this.world.style.fontSize = (ww / MAP_W) * 10 + "px"; // 1em = 지도 10칸
+    this.camera();
+  }
+  camera() {
+    if (this.zoom <= 1) return;
+    const cw = this.el.clientWidth, ch = this.el.clientHeight, ww = cw * this.zoom, wh = ww * (MAP_H / MAP_W);
+    const tx = Math.min(0, Math.max(cw - ww, cw / 2 - (this.cam.x / MAP_W) * ww));
+    const ty = Math.min(0, Math.max(ch - wh, ch * 0.62 - (this.cam.y / MAP_H) * wh));
+    this.world.style.transform = `translate(${tx}px,${ty}px)`;
+  }
+  node(id) {
+    let n = this.nodes.get(id);
+    if (!n) {
+      n = document.createElement("div"); n.className = "avatar" + (id === this.myId ? " me" : "");
+      n.innerHTML = `<div class="bubble"></div><div class="flip"><div class="char"><div class="legs"><i></i><i></i></div><div class="torso"><i></i><i></i></div><div class="head"></div></div></div><div class="nm"></div>`;
+      this.actors.appendChild(n); this.nodes.set(id, n);
+    }
+    return n;
+  }
+  paint(n, p) {
+    const t = TEAMS[p.team] || TEAMS[0];
+    n.querySelector(".head").textContent = p.av || "🐶";
+    n.querySelector(".torso").style.background = t.color;
+    const nm = n.querySelector(".nm"); nm.textContent = cleanText(p.name || ""); nm.style.background = t.color;
+  }
+  place(n, x, y, f, m) {
+    n.style.left = pct(x, MAP_W); n.style.top = pct(y, MAP_H);
+    n.querySelector(".flip").style.transform = f < 0 ? "scaleX(-1)" : "";
+    n.dataset.m = m || 0; // 0 서기, 1 걷기, 2 밧줄, 3 점프
+  }
+  update(players) {
+    const seen = new Set();
+    for (const [id, p] of Object.entries(players || {})) {
+      if (!p || p.x == null) continue;
+      seen.add(id);
+      const n = this.node(id); this.paint(n, p);
+      if (id !== this.myId) this.place(n, p.x, p.y, p.f, p.m);
+    }
+    for (const [id, n] of this.nodes) if (!seen.has(id)) { n.remove(); this.nodes.delete(id); }
+  }
+  moveMe(x, y, f, m) {
+    const n = this.nodes.get(this.myId); if (n) this.place(n, x, y, f, m);
+    this.cam.x = x; this.cam.y = y; this.camera();
+  }
+  say(id, text) {
+    const n = this.nodes.get(id); if (!n) return;
+    const b = n.querySelector(".bubble"); b.textContent = cleanText(text); b.classList.add("show");
+    clearTimeout(n._bt); n._bt = setTimeout(() => b.classList.remove("show"), 4500);
+  }
+}
+
+function chatLine(m) {
+  const t = TEAMS[m.tm] || TEAMS[0];
+  return `<div class="cl"><b style="color:${t.color}">${esc(cleanText(m.n))}</b> ${esc(cleanText(m.tx))}</div>`;
+}
+
+
+
+const $ = (id) => document.getElementById(id);
+const views = ["vCode", "vJoin", "vLobby", "vGame", "vMsg"];
+const show = (v) => views.forEach((x) => $(x).classList.toggle("hide", x !== v));
+const net = await connect();
+
+let code = new URLSearchParams(location.search).get("room");
+if (!code) {
+  show("vCode");
+  await new Promise((res) => { $("codeGo").onclick = () => { const c = $("codeIn").value.trim(); if (/^\d{4}$/.test(c)) { code = c; history.replaceState(null, "", "?room=" + c); res(); } }; });
+}
+const R = (p) => `rooms/${code}/${p}`;
+// 체험 모드에선 탭마다 다른 학생이 되도록 sessionStorage 사용
+const store = net.mode === "local" ? sessionStorage : localStorage;
+if (!(await net.get(R("state")))) { show("vMsg"); $("vMsg").innerHTML = `<h1>😢</h1><p class="sub">방 ${esc(code)}을(를) 찾을 수 없어요.<br>선생님 화면의 코드를 다시 확인하세요.</p><button class="bigbtn" onclick="location.href='index.html'">다시 입력</button>`; throw 0; }
+
+// ---------- 입장 ----------
+const saved = JSON.parse(store.getItem("sd-me-" + code) || "null");
+const me = saved || { id: "p" + Math.random().toString(36).slice(2, 10), name: "", av: AVATARS[Math.floor(Math.random() * AVATARS.length)], team: 0 };
+me.x = 120 + Math.random() * 760; me.y = 540; // 하늘에서 떨어지며 등장
+let state = (await net.get(R("state"))) || {};
+let players = {}, lobbyMap = null, live = {}, G = null, joined = false;
+let lastSent = 0, sentKey = "", lastFrame = performance.now(), stopped = false;
+net.on(R("players"), (v) => { players = v || {}; lobbyMap?.update(players); renderTeamPick(); });
+net.on(R("state"), (v) => { state = v || {}; if (joined) renderPhase(); else renderTeamPick(); });
+
+$("jCode").textContent = code;
+$("nameIn").value = me.name;
+function renderAv() { $("avGrid").innerHTML = AVATARS.map((a) => `<button class="${a === me.av ? "on" : ""}">${a}</button>`).join(""); }
+$("avGrid").onclick = (e) => { if (e.target.tagName === "BUTTON") { me.av = e.target.textContent; renderAv(); } };
+function renderTeamPick() {
+  const n = state.teams || 2, c = [0, 0, 0, 0];
+  Object.entries(players).forEach(([id, p]) => id !== me.id && p && c[p.team]++);
+  if (me.team >= n) me.team = 0;
+  if (state.teamLock && !joined) { // 팀 고정: 인원이 가장 적은 팀에 자동 배정
+    let best = 0; for (let i = 1; i < n; i++) if (c[i] < c[best]) best = i;
+    me.team = best;
+    $("teamPick").innerHTML = `<div class="notice" style="grid-column:1/-1">🔒 선생님이 팀을 고정했어요. <b style="color:${TEAMS[best].color}">${TEAMS[best].name}</b>으로 들어가요.</div>`;
+    return;
+  }
+  $("teamPick").innerHTML = TEAMS.slice(0, n).map((t, i) => `<button data-t="${i}" class="${i === me.team ? "on" : ""}" style="background:${t.color}">${t.name} (${c[i]})</button>`).join("");
+}
+$("teamPick").onclick = (e) => { const t = e.target.dataset.t; if (t != null && !state.teamLock) { me.team = +t; renderTeamPick(); } };
+renderAv(); renderTeamPick();
+
+const shaker = new ShakeDetector((s) => onShake(s));
+let sensorAsked = false;
+
+
+async function askSensors() {
+  sensorAsked = true;
+  const okMotion = await shaker.requestPermission();
+  setTimeout(() => {
+    const w = [];
+    if (!okMotion || !shaker.ok) w.push("동작 센서를 쓸 수 없어서, 흔들기 게임은 <b>화면을 톡톡 눌러서</b> 참여해요.");
+    $("sensorWarn").innerHTML = w.join("<br>"); $("sensorWarn").classList.toggle("hide", !w.length);
+  }, 1500);
+}
+
+async function enter(fresh) {
+  joined = true;
+  store.setItem("sd-me-" + code, JSON.stringify({ id: me.id, name: me.name, av: me.av, team: me.team }));
+  if (fresh) await askSensors();
+  try { await navigator.wakeLock?.request("screen"); } catch {}
+  net.onConnected(R(`players/${me.id}`), () => net.set(R(`players/${me.id}`), { name: me.name, av: me.av, team: me.team, x: Math.round(me.x), y: Math.round(me.y), f: 1, m: 0, t: net.now() }));
+  net.on(R(`players/${me.id}/team`), (t) => { if (t != null && t !== me.team) { me.team = t; saveMe(); renderTop(); } });
+  net.on(R(`kicked/${me.id}`), (k) => { if (k) { store.removeItem("sd-me-" + code); net.remove(R(`kicked/${me.id}`)); show("vMsg"); $("vMsg").innerHTML = `<h1>👋</h1><p class="sub">선생님이 방에서 내보냈어요.</p><button class="bigbtn" onclick="location.reload()">다시 입장</button>`; stopped = true; } });
+  lobbyMap = new LobbyMap($("mapEl"), me.id, 1.9);
+  lobbyMap.update(players);
+  net.on(R("live"), (v) => { live = v || {}; });
+  net.onLast(R("chat"), 30, onChat);
+  renderTop(); renderPhase();
+  if (!fresh && !sensorAsked) { // 새로고침해서 다시 들어온 경우: 한 번 눌러서 센서 켜기
+    $("sensorWarn").innerHTML = `<button id="reSensor" style="width:100%">👆 눌러서 센서 켜기</button>`; $("sensorWarn").classList.remove("hide");
+    $("reSensor").onclick = askSensors;
+  }
+}
+const saveMe = () => store.setItem("sd-me-" + code, JSON.stringify({ id: me.id, name: me.name, av: me.av, team: me.team }));
+function renderTop() {
+  const t = TEAMS[me.team];
+  $("meAv").textContent = me.av; $("meName").textContent = cleanText(me.name); $("lCode").textContent = "방 " + code;
+  $("mePill").textContent = t.name + (state.teamLock ? " 🔒" : " ⇄"); $("mePill").style.background = t.color;
+}
+$("mePill").onclick = () => { if (state.phase === "play" || state.teamLock) return; me.team = (me.team + 1) % (state.teams || 2); saveMe(); renderTop(); net.update(R(`players/${me.id}`), { team: me.team }); };
+
+// ---------- 대기실 이동 (발판 위를 걷기, 점프, 밧줄) ----------
+const keys = {}, held = {};
+addEventListener("keydown", (e) => { if (e.target.tagName !== "INPUT") { keys[e.key] = true; if (e.key === " " || e.key.startsWith("Arrow")) e.preventDefault(); } });
+addEventListener("keyup", (e) => { keys[e.key] = false; });
+document.querySelectorAll(".pad button").forEach((b) => {
+  const k = b.dataset.k;
+  const on = (e) => { e.preventDefault(); held[k] = true; b.classList.add("on"); };
+  const off = () => { held[k] = false; b.classList.remove("on"); };
+  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+});
+const GRAV = 1900, JUMP = 720, WALK = 250, CLIMB = 170;
+const ph = { vy: 0, ground: null, rope: null, drop: null, f: 1, m: 0, jumpLatch: false };
+function stepPhysics(dt) {
+  const L = held.L || keys.ArrowLeft, Rr = held.R || keys.ArrowRight, U = held.U || keys.ArrowUp, D = held.D || keys.ArrowDown;
+  const J = held.J || keys[" "];
+  const jumpNow = J && !ph.jumpLatch; ph.jumpLatch = !!J;
+  const dir = (Rr ? 1 : 0) - (L ? 1 : 0); if (dir) ph.f = dir;
+  if (ph.rope) {
+    const r = ph.rope; me.x = r.x;
+    if (jumpNow && dir) { ph.rope = null; ph.vy = -JUMP * 0.6; }
+    else {
+      me.y += ((D ? 1 : 0) - (U ? 1 : 0)) * CLIMB * dt;
+      if (me.y <= r.top) { me.y = r.top; ph.rope = null; ph.ground = PLATFORMS.find((p) => p.y === r.top && me.x >= p.x1 && me.x <= p.x2) || null; ph.vy = 0; }
+      else if (me.y >= r.bottom) { me.y = r.bottom; ph.rope = null; ph.ground = PLATFORMS.find((p) => p.y === r.bottom && me.x >= p.x1 && me.x <= p.x2) || null; ph.vy = 0; }
+      ph.m = 2; return;
+    }
+  }
+  // 밧줄 잡기
+  const rope = ROPES.find((r) => Math.abs(me.x - r.x) < 18 && ((U && me.y > r.top + 2 && me.y <= r.bottom + 2) || (D && ph.ground && Math.abs(me.y - r.top) < 2)));
+  if (rope && !jumpNow) { ph.rope = rope; ph.ground = null; me.x = rope.x; if (D) me.y += 2; ph.m = 2; return; }
+  me.x = clamp(me.x + dir * WALK * dt, 20, MAP_W - 20);
+  if (ph.ground && (me.x < ph.ground.x1 || me.x > ph.ground.x2)) ph.ground = null; // 발판 끝에서 떨어짐
+  if (ph.ground && jumpNow) {
+    if (D && !ph.ground.ground) { ph.drop = ph.ground; ph.ground = null; ph.vy = 60; }
+    else { ph.ground = null; ph.vy = -JUMP; }
+  }
+  if (!ph.ground) {
+    ph.vy = Math.min(ph.vy + GRAV * dt, 1400);
+    const ny = me.y + ph.vy * dt;
+    if (ph.vy > 0) {
+      const land = PLATFORMS.filter((p) => p !== ph.drop && me.x >= p.x1 && me.x <= p.x2 && me.y <= p.y + 1 && ny >= p.y).sort((a, b) => a.y - b.y)[0];
+      if (land) { me.y = land.y; ph.vy = 0; ph.ground = land; ph.drop = null; }
+      else me.y = ny;
+    } else me.y = ny;
+    if (me.y > GROUND_Y) { me.y = GROUND_Y; ph.vy = 0; ph.ground = PLATFORMS[0]; }
+  }
+  ph.m = !ph.ground ? 3 : dir ? 1 : 0;
+}
+function moveLoop(now) {
+  requestAnimationFrame(moveLoop);
+  const dt = Math.min(0.04, (now - lastFrame) / 1000); lastFrame = now;
+  if (!lobbyMap || stopped || state.phase === "play") return;
+  stepPhysics(dt);
+  lobbyMap.moveMe(me.x, me.y, ph.f, ph.m);
+  const t = performance.now();
+  const key = `${Math.round(me.x)},${Math.round(me.y)},${ph.f},${ph.m}`;
+  if (t - lastSent > 180 && key !== sentKey) {
+    lastSent = t; sentKey = key;
+    net.update(R(`players/${me.id}`), { x: Math.round(me.x), y: Math.round(me.y), f: ph.f, m: ph.m });
+  }
+}
+requestAnimationFrame(moveLoop);
+
+// ---------- 채팅 ----------
+const seen = new Set(); let lastChat = 0;
+function onChat(v) {
+  const msgs = v || {};
+  $("chatlog").innerHTML = Object.values(msgs).map(chatLine).join(""); $("chatlog").scrollTop = 1e9;
+  for (const [k, m] of Object.entries(msgs)) { if (seen.has(k)) continue; seen.add(k); if (net.now() - m.t < 6000) lobbyMap?.say(m.id, m.tx); }
+}
+function sendChat() {
+  const tx = cleanText($("chatIn").value.trim().slice(0, 40));
+  if (!tx || state.chat === false) return;
+  if (Date.now() - lastChat < 1500) return; lastChat = Date.now();
+  net.push(R("chat"), { id: me.id, n: me.name, tm: me.team, tx, t: net.now() });
+  $("chatIn").value = "";
+}
+$("chatSend").onclick = sendChat;
+$("chatIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+
+// ---------- 단계 전환 ----------
+function renderPhase() {
+  if (stopped) return;
+  renderTeamPick(); if (joined) renderTop();
+  const chatOff = state.chat === false;
+  $("chatIn").disabled = $("chatSend").disabled = chatOff; $("chatIn").placeholder = chatOff ? "선생님이 채팅을 껐어요" : "채팅 (40자)";
+  if (state.phase === "play") { if (!G || G.roundId !== state.roundId) startGame(); show("vGame"); }
+  else { if (G) endGame(); }
+  if (state.phase === "lobby" || !state.phase) show("vLobby");
+  if (state.phase === "result") showResult();
+}
+
+function startGame() {
+  const g = GAMES[state.game];
+  G = { roundId: state.roundId, game: state.game, startAt: state.startAt, dur: state.dur, team: me.team, v: 0, sent: -1, lastSend: 0, fb: "", fbAt: 0 };
+  if (G.game === "rope") { G.beats = ropeBeats(G.dur); G.early = new Set(); G.jumped = new Set(); }
+  if (G.game === "light") G.sch = lightSchedule(state.seed, G.dur);
+  const t = TEAMS[G.team];
+  const vg = $("vGame"); vg.style.background = t.soft;
+  vg.innerHTML = `<div class="sub" style="color:${t.color}">${t.name} · ${esc(cleanText(me.name))}</div><h2>${g.icon} ${g.name}</h2><div id="gBody"></div>
+    <div id="tapz" class="tapzone hide">센서가 없어요 · 여기를 톡톡 눌러 흔들기 대신!</div>`;
+  $("tapz").onpointerdown = () => shaker.tap();
+  if (G.game === "react") { G.sch = reactSchedule(state.seed, g.rounds).rounds; G.res = []; G.greenAt = []; G.v = 1000; }
+  if (G.game === "balance") {
+    G.pos = { x: 0, y: 0 }; G.vel = { x: 0, y: 0 }; G.ptr = null; G.lastT = null;
+    const r = mulberry32(state.seed); G.wph = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28];
+  }
+  vg.onpointerdown = (e) => onTap(e);
+  vg.onpointermove = (e) => { if (G && G.ptr) G.ptr = ptrTilt(e); };
+  vg.onpointerup = vg.onpointercancel = () => { if (G) G.ptr = null; };
+  net.set(R(`scores/${G.roundId}/${me.id}`), { team: G.team, n: me.name, v: G.v });
+}
+function endGame() { G = null; $("vGame").onpointerdown = $("vGame").onpointermove = $("vGame").onpointerup = null; }
+
+// 센서 없는 기기(컴퓨터 체험용): 구슬 판을 누른 쪽으로 기울어진 것처럼
+function ptrTilt(e) {
+  const a = document.getElementById("arena"); if (!a) return null;
+  const r = a.getBoundingClientRect();
+  return { g: clamp(((e.clientX - r.left) / r.width - 0.5) * 60, -30, 30), b: clamp(((e.clientY - r.top) / r.height - 0.5) * 60, -30, 30) };
+}
+function reactRound(t) { return G.sch.findIndex((r) => t >= r.s && t < r.e + 1300); }
+function onTap(e) {
+  if (!G || state.phase !== "play") return;
+  const t = net.now() - G.startAt;
+  if (G.game === "balance" && !shaker.tilt.ok) { G.ptr = ptrTilt(e); return; }
+  if (G.game !== "react" || t < 0 || t > G.dur) return;
+  const k = reactRound(t); if (k === -1) return;
+  const r = G.sch[k]; if (G.res[k] != null) return;
+  if (t < r.g) { G.res[k] = REACT_WINDOW; G.rmsg = "너무 빨라요! 실격 😵"; navigator.vibrate?.(200); }
+  else if (t < r.e) { G.res[k] = Math.min(REACT_WINDOW, Math.round(performance.now() - (G.greenAt[k] ?? (performance.now() - (t - r.g))))); G.rmsg = `${(G.res[k] / 1000).toFixed(3)}초!`; navigator.vibrate?.(20); }
+  else return;
+  reactScore();
+}
+function reactScore() { const d = G.res.filter((x) => x != null); G.v = d.length ? Math.round(d.reduce((a, b) => a + b, 0) / d.length) : 1000; }
+
+function onShake() {
+  if (!G || state.phase !== "play") return;
+  const t = net.now() - G.startAt; if (t < 0 || t > G.dur) return;
+  navigator.vibrate?.(15);
+  if (G.game === "race") { G.v++; bump(); }
+  else if (G.game === "light") {
+    const L = lightAt(G.sch, t);
+    if (L.green) { G.v++; fb("+1", "#16a34a"); }
+    else if (t - L.s > RED_GRACE) { G.v = Math.max(0, G.v - 3); fb("걸렸다! -3", "#dc2626"); navigator.vibrate?.(200); }
+    bump();
+  } else if (G.game === "rope") {
+    const k = G.beats.findIndex((b) => t < b + ROPE_LATE);
+    if (k === -1 || G.jumped.has(k) || G.early.has(k)) return;
+    if (performance.now() - (G.lastJump || 0) < 380) return; // 점프 직후 반동은 무시
+    if (t < G.beats[k] - ROPE_EARLY) { G.early.add(k); fb("너무 빨라요!", "#dc2626"); }
+    else { G.jumped.add(k); G.lastJump = performance.now(); fb("점프! ✓", "#16a34a"); net.set(R(`scores/${G.roundId}/${me.id}/j/${k}`), true); }
+  }
+}
+function fb(text, color) { G.fb = text; G.fbColor = color; G.fbAt = performance.now(); }
+function bump() { const el = $("gV"); if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
+
+function gameLoop() {
+  requestAnimationFrame(gameLoop);
+  if (!G || state.phase !== "play") return;
+  const now = net.now(), t = now - G.startAt, g = GAMES[G.game], body = $("gBody"); if (!body) return;
+  $("tapz").classList.toggle("hide", shaker.ok || G.game === "react" || G.game === "balance" || t < 0);
+  if (t < 0) {
+    const n = Math.ceil(-t / 1000);
+    body.innerHTML = `<p class="how">${g.how}</p><div class="huge">${n > 3 ? "준비" : n}</div>`; return;
+  }
+  if (t > G.dur) { body.innerHTML = `<div class="huge">끝!</div><p class="how">결과를 기다리는 중…</p>`; flush(true); return; }
+  const left = Math.ceil((G.dur - t) / 1000), myLive = live[G.team] || {};
+  const fbHtml = performance.now() - G.fbAt < 700 ? `<div class="sub" style="color:${G.fbColor}">${G.fb}</div>` : `<div class="sub">&nbsp;</div>`;
+
+  if (G.game === "race") {
+    const p = myLive.p || 0;
+    setBody(`<div class="sub">${left}초</div><div class="huge" id="gV">${G.v}</div><div class="sub">흔들어!! 📳</div>
+      <div class="bar"><i style="width:${clamp(p / g.goal, 0, 1) * 100}%;background:${TEAMS[G.team].color}"></i></div><div class="how">우리 팀 평균 ${p} / ${g.goal}</div>`);
+  } else if (G.game === "light") {
+    const L = lightAt(G.sch, t);
+    $("vGame").style.background = L.green ? "#bbf7d0" : "#fecaca";
+    setBody(`<div class="sub">${left}초</div><div class="huge">${L.green ? "🟢" : "🔴"}</div><div class="sub">${L.green ? "흔들어!" : "멈춰!!"}</div>
+      <div class="huge" id="gV" style="font-size:64px">${G.v}</div>${fbHtml}<div class="how">우리 팀 평균 ${myLive.v ?? 0}점</div>`);
+  } else if (G.game === "rope") {
+    const ph = ropePhase(G.beats, t), y = 70 + 42 * Math.cos(2 * Math.PI * ph);
+    const k = G.beats.findIndex((b) => t < b + ROPE_LATE), soon = k !== -1 && G.beats[k] - t < ROPE_EARLY;
+    const jumping = G.jumped.has(k) || (k > 0 && G.jumped.has(k - 1) && t - G.beats[k - 1] < 400);
+    setBody(`<div class="sub">${left}초</div>
+      <svg viewBox="0 0 200 120" class="ropesvg"><line x1="15" y1="30" x2="15" y2="112" stroke="#555" stroke-width="4"/><line x1="185" y1="30" x2="185" y2="112" stroke="#555" stroke-width="4"/>
+      <path d="M15 40 Q100 ${y * 2 - 40} 185 40" stroke="${TEAMS[G.team].color}" stroke-width="5" fill="none"/><text x="100" y="${jumping ? 76 : 100}" font-size="34" text-anchor="middle">${esc(me.av)}</text></svg>
+      <div class="sub" style="font-size:28px;color:${soon ? "#dc2626" : "#9ca3af"}">${soon ? "지금 툭!" : "기다려…"}</div>${fbHtml}
+      <div class="huge" style="font-size:56px">${myLive.s ?? 0}</div><div class="how">우리 팀 연속 성공 ${myLive.ok === false ? "· 방금 걸렸어요 ❌" : ""}<br>최고 ${myLive.b ?? 0}회</div>`);
+  } else if (G.game === "react") {
+    G.sch.forEach((r, k) => { if (t >= r.e && G.res[k] == null) { G.res[k] = REACT_WINDOW; G.rmsg = "놓쳤어요 😢"; reactScore(); } });
+    const k = reactRound(t), r = G.sch[k];
+    let bg = "#e5e7eb", big = "", msg = "";
+    if (k === -1) { big = "준비"; msg = "곧 시작해요"; }
+    else if (t < r.g) { bg = "#ef4444"; big = "🔴"; msg = G.res[k] != null ? G.rmsg : "기다려… 아직 누르면 안 돼요"; }
+    else if (t < r.e && G.res[k] == null) { bg = "#22c55e"; big = "🟢"; msg = "지금 톡!!"; if (G.greenAt[k] == null) G.greenAt[k] = performance.now(); }
+    else { bg = "#fef3c7"; big = G.res[k] < REACT_WINDOW ? "⚡" : "😵"; msg = G.rmsg || ""; }
+    $("vGame").style.background = bg;
+    setBody(`<div class="sub">${k === -1 ? 1 : k + 1} / ${G.sch.length}판</div><div class="huge" style="font-size:120px">${big}</div>
+      <div class="sub" style="font-size:28px">${msg}</div><div class="how">내 평균 ${(G.v / 1000).toFixed(3)}초 · 우리 팀 평균 ${myLive.v ? (myLive.v / 1000).toFixed(3) + "초" : "-"}</div>`);
+  } else if (G.game === "balance") {
+    const dt = G.lastT == null ? 0 : Math.min(0.05, (now - G.lastT) / 1000); G.lastT = now;
+    const tl = G.ptr || (shaker.tilt.ok ? shaker.tilt : { b: 0, g: 0 });
+    const ts = t / 1000, w = G.wph;
+    const wx = 0.55 * Math.sin(ts * 0.9 + w[0]) + 0.35 * Math.sin(ts * 2.3 + w[1]);
+    const wy = 0.55 * Math.sin(ts * 0.7 + w[2]) + 0.35 * Math.sin(ts * 1.9 + w[3]);
+    const ax = 3 * clamp(tl.g / 25, -1, 1) + wx, ay = 3 * clamp(tl.b / 25, -1, 1) + wy;
+    G.vel.x = G.vel.x * (1 - 1.6 * dt) + ax * dt; G.vel.y = G.vel.y * (1 - 1.6 * dt) + ay * dt;
+    G.pos.x += G.vel.x * dt; G.pos.y += G.vel.y * dt;
+    const d = Math.hypot(G.pos.x, G.pos.y);
+    if (d > 0.9) { G.pos.x *= 0.9 / d; G.pos.y *= 0.9 / d; G.vel.x *= -0.3; G.vel.y *= -0.3; }
+    const inside = Math.hypot(G.pos.x, G.pos.y) < g.inner;
+    if (inside) G.v += dt;
+    if (!G.built) {
+      G.built = true;
+      setBody(`<div class="sub" id="bLeft"></div><svg id="arena" viewBox="-1 -1 2 2" style="width:min(78vw,340px);touch-action:none">
+        <circle r="0.98" fill="#fff" stroke="#6b3d12" stroke-width="0.03"/><circle r="${g.inner}" fill="#dcfce7" stroke="#22c55e" stroke-width="0.025" id="bTarget"/>
+        <circle r="0.02" fill="#9ca3af"/><circle r="0.09" fill="${TEAMS[G.team].color}" stroke="#fff" stroke-width="0.025" id="bBall"/></svg>
+        <div class="huge" style="font-size:56px" id="bV"></div><div class="how" id="bInfo"></div>`);
+    }
+    $("bBall").setAttribute("cx", G.pos.x.toFixed(3)); $("bBall").setAttribute("cy", G.pos.y.toFixed(3));
+    $("bTarget").setAttribute("fill", inside ? "#bbf7d0" : "#fee2e2");
+    $("bLeft").textContent = `${left}초 · ${inside ? "좋아요! 버텨요 👍" : "원 안으로!"}`;
+    $("bV").textContent = G.v.toFixed(1) + "초";
+    $("bInfo").textContent = `우리 팀 평균 ${myLive.v ?? 0}초` + (shaker.tilt.ok ? "" : " · 기울기 센서가 없어서 판을 누른 쪽으로 기울어져요");
+  }
+  flush(false);
+}
+requestAnimationFrame(gameLoop);
+function setBody(h) { const b = $("gBody"); if (b._h !== h) { b._h = h; b.innerHTML = h; } }
+function flush(force) {
+  const t = performance.now();
+  if (!force && t - G.lastSend < 250) return;
+  const key = String(Math.round(G.v * 10));
+  if (key === G.sent) return;
+  G.lastSend = t; G.sent = key;
+  const u = { v: Math.round(G.v * 10) / 10 };
+  net.update(R(`scores/${G.roundId}/${me.id}`), u);
+}
+
+function showResult() {
+  const res = state.result || [], g = GAMES[state.game] || {};
+  const mine = res.find((r) => r.team === me.team);
+  const vg = $("vGame"); vg.style.background = TEAMS[me.team].soft; show("vGame");
+  vg.innerHTML = `<h2>${g.icon || ""} ${g.name || ""} 결과</h2>
+    <div class="huge">${mine ? ["🥇", "🥈", "🥉", "4️⃣"][mine.rank] : "🏁"}</div>
+    <div class="sub">${mine ? `${TEAMS[me.team].name} ${mine.rank + 1}등! (+${mine.pts}점)` : ""}</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:6px">${res.map((r) => `<div class="trow" style="background:${TEAMS[r.team].color};color:#fff"><span>${r.rank + 1}등</span><span>${TEAMS[r.team].name}</span><span class="sp"></span><span>${esc(r.show)}</span></div>`).join("")}</div>
+    <p class="how">선생님이 다음 게임을 시작할 때까지 기다려요</p>`;
+}
+
+// ---------- 시작 ----------
+$("joinBtn").onclick = async () => {
+  const n = $("nameIn").value.trim().slice(0, 8);
+  if (!n) { $("nameIn").focus(); return; }
+  me.name = cleanText(n).slice(0, 8);
+  $("joinBtn").disabled = true;
+  await enter(true);
+};
+if (saved && saved.name) { show("vLobby"); await enter(false); } else show("vJoin");
+
+</script>
+</body>
+</html>
