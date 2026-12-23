@@ -173,6 +173,10 @@ b,strong{font-weight:400}
 .totals .trow{font-size:15px}
 .chatside .chatlog{max-height:200px}
 
+.board{display:flex;flex-direction:column;gap:10px}
+.board .hbar{font-size:22px}
+.board .bar{height:28px}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 </head>
@@ -206,6 +210,9 @@ b,strong{font-weight:400}
     </div>
 
     <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>경기 방식</b><div class="row seg" id="modeSeg"></div>
+      </div>
       <div class="row" style="justify-content:space-between">
         <b>팀 <span id="pcount"></span></b>
         <div class="row seg" id="teamSeg"></div>
@@ -640,6 +647,9 @@ const seenChat = new Set();
 net.on(R("state"), (v) => { state = v || { phase: "lobby", teams: 2, chat: true }; renderSide(); renderStage(); });
 net.on(R("players"), (v) => { players = v || {}; map.update(players); renderSide(); });
 net.on(R("totals"), (v) => { totals = v || {}; renderSide(); });
+let soloTotals = {};
+net.on(R("soloTotals"), (v) => { soloTotals = v || {}; renderSide(); });
+const solo = () => state.mode === "solo";
 net.onLast(R("chat"), 40, (v) => {
   chat = v || {};
   $("chatlog").innerHTML = Object.values(chat).map(chatLine).join("");
@@ -664,6 +674,11 @@ function renderSide() {
   $("pcount").textContent = `(${Object.keys(players).length}명)`;
   $("teamSeg").innerHTML = [2, 3, 4].map((n) => `<button data-n="${n}" class="${n === nTeams() ? "on" : ""}">${n}팀</button>`).join("");
   $("teamList").innerHTML = TEAMS.slice(0, nTeams()).map((t, i) => `<div class="trow" style="background:${t.soft}"><span>${t.icon}</span>${t.name}<span class="sp"></span>${c[i]}명</div>`).join("");
+  $("modeSeg").innerHTML = [["team", "팀전"], ["solo", "개인전"]].map(([k, n]) => `<button data-mode="${k}" class="${(state.mode || "team") === k ? "on" : ""}">${n}</button>`).join("");
+  if (solo()) {
+    const top = Object.values(soloTotals).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, 10);
+    $("totals").innerHTML = top.length ? top.map((x, i) => `<div class="trow" style="background:#fff7e0"><span>${i + 1}</span><span>${esc(x.av || "")} ${esc(cleanText(x.n))}</span><span class="sp"></span>${x.p}점</div>`).join("") : `<div class="url">아직 기록이 없어요</div>`;
+  } else
   $("totals").innerHTML = TEAMS.slice(0, nTeams()).map((t, i) => ({ t, i, v: totals[i] || 0 })).sort((a, b) => b.v - a.v)
     .map(({ t, v }) => `<div class="trow" style="background:${t.soft}"><span>${t.icon}</span>${t.name}<span class="sp"></span>${v}점</div>`).join("");
   const playing = state.phase === "play";
@@ -688,7 +703,8 @@ $("gameBtns").onclick = (e) => { const b = e.target.closest("button[data-g]"); i
 $("chatToggle").onclick = () => net.update(R("state"), { chat: state.chat === false });
 $("chatClear").onclick = () => net.remove(R("chat"));
 $("plist").onclick = (e) => { const id = e.target.dataset.kick; if (id) { net.set(R(`kicked/${id}`), true); net.remove(R(`players/${id}`)); } };
-$("resetTot").onclick = () => net.remove(R("totals"));
+$("resetTot").onclick = () => { net.remove(R("totals")); net.remove(R("soloTotals")); };
+$("modeSeg").onclick = (e) => { const m = e.target.dataset.mode; if (m && state.phase !== "play") net.update(R("state"), { mode: m }); };
 $("stopBtn").onclick = () => { net.update(R("state"), { phase: "lobby" }); };
 $("lobbyBtn").onclick = () => { net.update(R("state"), { phase: "lobby" }); };
 
@@ -729,7 +745,9 @@ function setupGame() {
   G = { roundId: state.roundId, game: state.game, startAt: state.startAt, dur: state.dur, done: false, lastLive: 0 };
   const teams = TEAMS.slice(0, nTeams());
   let body = "";
-  if (state.game === "race") {
+  if (solo()) {
+    body = soloSetup(g);
+  } else if (state.game === "race") {
     body = `<div class="lanes">${teams.map((t, i) => `<div class="lane"><span class="lbl2" style="background:${t.color}">${t.name}</span><span class="val" id="rv${i}">0</span><div class="finish"></div><div class="runner" id="rr${i}" style="left:6%">🏃</div></div>`).join("")}</div>
       <p class="url" style="margin-top:10px">팀 평균 ${g.goal}회 흔들면 결승선!</p>`;
   } else if (state.game === "rope") {
@@ -768,6 +786,7 @@ function tick() {
   tm.textContent = Math.max(0, Math.ceil((G.dur - t) / 1000));
   const live = now - G.lastLive > 250; if (live) G.lastLive = now;
   const teams = TEAMS.slice(0, nTeams());
+  if (solo()) { soloTick(t, now, live); if (!G.done && t > G.dur + 1200) finish(); return; }
 
   if (G.game === "race") {
     const a = teamAgg("v"), goal = GAMES.race.goal;
@@ -833,6 +852,7 @@ setInterval(() => { if (document.hidden) tick(); }, 250);
 
 async function finish() {
   if (!G || G.done) return; G.done = true;
+  if (solo()) return soloFinish();
   let list;
   if (G.game === "rope") {
     list = G.team.map((T, i) => ({ team: i, score: T.best + T.total / 1000, show: `최고 ${T.best}회 연속`, n: Object.values(scores).some((s) => s?.team === i) ? 1 : 0 }));
@@ -847,16 +867,94 @@ async function finish() {
   const ranked = rankTeams(list).map(({ team, rank, pts, show }) => ({ team, rank, pts, show }));
   const upd = {}; ranked.forEach((r) => (upd[r.team] = (totals[r.team] || 0) + r.pts));
   await net.update(R("totals"), upd);
-  await net.update(R("state"), { phase: "result", result: ranked });
+  await net.update(R("state"), { phase: "result", result: ranked, resultMode: "team", ranks: null });
   beep(1046, 200, 0.3); setTimeout(() => beep(1318, 400, 0.3), 200);
 }
 
 function renderResult() {
   const g = GAMES[state.game] || {};
+  if (state.resultMode === "solo") {
+    const res = state.result || [];
+    $("stage").innerHTML = `<div class="result"><h2>${g.icon || ""} ${g.name || ""} 개인전 결과</h2><div class="podium">${
+      res.map((r) => `<div class="pod" style="background:${r.rank < 3 ? ["#e0a400", "#9ca3af", "#c27c3e"][r.rank] : "#8a5a2b"}"><span>${MEDAL(r.rank)}</span><span>${esc(r.av || "")} ${esc(cleanText(r.n))}</span><span class="sp"></span><span style="font-size:20px">${esc(r.show)}</span><span>+${r.pts}</span></div>`).join("")
+    }</div>${res.length ? "" : `<p class="url">참가한 학생이 없어요</p>`}<p class="url">상위 10명만 보여요. 각자 핸드폰에 내 순위가 나와요.</p></div>`;
+    return;
+  }
   const res = state.result || [];
   $("stage").innerHTML = `<div class="result"><h2>${g.icon || ""} ${g.name || ""} 결과</h2><div class="podium">${
     res.map((r) => { const t = TEAMS[r.team]; return `<div class="pod" style="background:${t.color}"><span>${["🥇", "🥈", "🥉", "4️⃣"][r.rank]}</span><span>${t.name}</span><span class="sp"></span><span style="font-size:20px">${esc(r.show)}</span><span>+${r.pts}</span></div>`; }).join("")
   }</div>${res.length ? "" : `<p class="url">참가한 팀이 없어요</p>`}<p class="url">오른쪽 '누적 점수'에 반영됐어요. 다음 게임을 고르거나 '대기실로'를 누르세요.</p></div>`;
+}
+
+
+// ================= 개인전 =================
+const SOLO_POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
+const MEDAL = (r) => ["🥇", "🥈", "🥉"][r] || `${r + 1}등`;
+function soloVal(x) { return G.game === "react" ? -(+x.v || 1000) : +x.v || 0; }
+function soloShow(x) {
+  const v = +x.v || 0;
+  return { race: `${v}회`, light: `${v}점`, rope: `최고 ${v}회`, react: `${(v / 1000).toFixed(3)}초`, balance: `${v.toFixed(1)}초` }[G.game];
+}
+function soloRanked() {
+  const arr = Object.entries(scores).filter(([, x]) => x).map(([id, x]) => ({ id, ...x, sv: soloVal(x) })).sort((a, b) => b.sv - a.sv);
+  let rank = 0; arr.forEach((x, i) => { if (i && x.sv !== arr[i - 1].sv) rank = i; x.rank = rank; });
+  return arr;
+}
+function soloSetup(g) {
+  let head = "";
+  if (G.game === "light" || G.game === "react") head = `<div class="lightbig" id="lb" style="height:18vh">준비</div>`;
+  if (G.game === "light") { G.sch = lightSchedule(state.seed, state.dur); G.lastGreen = null; }
+  if (G.game === "react") { G.sch = reactSchedule(state.seed, g.rounds).rounds; G.lastPhase = ""; }
+  if (G.game === "rope") {
+    G.beats = ropeBeats(state.dur); G.beeped = -1;
+    head = `<svg viewBox="0 0 200 80" style="height:16vh;display:block;margin:0 auto"><line x1="15" y1="10" x2="15" y2="78" stroke="#555" stroke-width="4"/><line x1="185" y1="10" x2="185" y2="78" stroke="#555" stroke-width="4"/><path id="rp0" d="" stroke="#8a5a2b" stroke-width="5" fill="none"/></svg>`;
+  }
+  const hint = { race: `${g.goal}회 먼저 흔든 사람이 나오면 끝!`, light: "점수가 높을수록 위", rope: "혼자서 몇 번 연속 넘는지 겨뤄요", react: "빠를수록 위", balance: "원 안에 오래 버틴 순서" }[G.game];
+  return `${head}<div class="url" style="font-size:16px;margin:8px 0">${hint} · 지금 상위 10명</div><div class="board" id="board"></div>`;
+}
+function soloTick(t, now, live) {
+  if (G.game === "light") {
+    const L = lightAt(G.sch, t);
+    if (G.lastGreen !== L.green) { G.lastGreen = L.green; beep(L.green ? 784 : 220, L.green ? 200 : 500, 0.3, L.green ? "sine" : "square"); }
+    const lb = $("lb"); lb.style.background = L.green ? "#16a34a" : "#dc2626"; lb.textContent = L.green ? "🟢 흔들어!" : "🔴 무궁화 꽃이 피었습니다! 멈춰!";
+  }
+  if (G.game === "react") {
+    const k = G.sch.findIndex((r) => t >= r.s && t < r.e + 1300), r = G.sch[k];
+    const ph = k === -1 ? "wait" : t < r.g ? "red" : t < r.e ? "green" : "rest";
+    if (ph !== G.lastPhase) { G.lastPhase = ph; if (ph === "green") beep(1046, 120, 0.3); }
+    const lb = $("lb"); lb.style.background = { red: "#dc2626", green: "#16a34a", rest: "#a8a29e", wait: "#a8a29e" }[ph];
+    lb.textContent = { red: `🔴 ${k + 1}판 · 기다려…`, green: "🟢 지금 톡!!", rest: `${k + 1}판 끝`, wait: "준비" }[ph];
+  }
+  if (G.game === "rope") {
+    const ph = ropePhase(G.beats, t), y = 40 + 34 * Math.cos(2 * Math.PI * ph);
+    $("rp0")?.setAttribute("d", `M15 20 Q100 ${y * 2 - 20} 185 20`);
+    const nb = G.beats.findIndex((b) => b > t);
+    if (nb !== -1 && G.beats[nb] - t < 60 && G.beeped < nb) { G.beeped = nb; beep(880, 90, 0.3, "square"); }
+  }
+  if (!live) return;
+  const arr = soloRanked();
+  const top = arr.slice(0, 10);
+  const mx = G.game === "race" ? GAMES.race.goal : G.game === "balance" ? G.dur / 1000 : Math.max(1, ...top.map((x) => +x.v || 0));
+  $("board").innerHTML = top.map((x) => {
+    const t = TEAMS[x.team] || TEAMS[0];
+    const w = G.game === "react" ? clamp(1 - ((+x.v || 1000) - 150) / 850, 0.03, 1) : clamp((+x.v || 0) / mx, 0, 1);
+    return `<div class="hbar"><span style="width:2.6em">${MEDAL(x.rank)}</span><span style="width:6.5em;overflow:hidden;white-space:nowrap">${esc(x.av || "")} ${esc(cleanText(x.n))}</span><div class="bar"><i style="background:${t.color};width:${w * 100}%"></i></div><span style="width:5.5em;text-align:right">${soloShow(x)}${G.game === "rope" && x.s ? ` (${x.s})` : ""}</span></div>`;
+  }).join("") || `<p class="url">아직 기록이 없어요</p>`;
+  if (now - (G.lastRank || 0) > 1000) { // 각자 내 순위를 볼 수 있게 1초마다
+    G.lastRank = now;
+    net.set(R("live"), { rk: Object.fromEntries(arr.map((x) => [x.id, x.rank + 1])), cnt: arr.length });
+  }
+  if (G.game === "race" && arr[0] && +arr[0].v >= GAMES.race.goal) finish();
+}
+async function soloFinish() {
+  const arr = soloRanked();
+  arr.forEach((x) => (x.pts = SOLO_POINTS[x.rank] ?? 0));
+  const result = arr.slice(0, 10).map((x) => ({ n: x.n, av: x.av || "", rank: x.rank, pts: x.pts, show: soloShow(x) }));
+  const upd = {};
+  arr.forEach((x) => { const old = soloTotals[x.id]; upd[x.id] = { n: x.n, av: x.av || "", p: (old?.p || 0) + x.pts }; });
+  if (arr.length) await net.update(R("soloTotals"), upd);
+  await net.update(R("state"), { phase: "result", result, resultMode: "solo", ranks: Object.fromEntries(arr.map((x) => [x.id, { r: x.rank + 1, show: soloShow(x), pts: x.pts }])), cnt: arr.length });
+  beep(1046, 200, 0.3); setTimeout(() => beep(1318, 400, 0.3), 200);
 }
 
 </script>
